@@ -30,6 +30,10 @@ ERPNext must be installed first. When it is installed and the setup wizard has b
 
 If the company did not exist yet at install time, open **Foundry Settings → Create Missing Masters**. That runs the same setup again, and it is safe to repeat.
 
+## User guide
+
+[docs/EDCONS_Foundry_User_Guide.pdf](docs/EDCONS_Foundry_User_Guide.pdf) walks through every screen in flow order, with its meaning and a worked example that matches the demo data.
+
 ## Demo data (test site only)
 
 ```bash
