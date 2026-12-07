@@ -1,0 +1,398 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-07 12:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "company",
+                        "section_break_1",
+                        "rm_warehouse",
+                        "consumable_warehouse",
+                        "return_warehouse",
+                        "column_break_1",
+                        "wip_cast_warehouse",
+                        "wip_uf_warehouse",
+                        "fg_warehouse",
+                        "section_break_2",
+                        "di_return_item",
+                        "ci_return_item",
+                        "column_break_2",
+                        "ms_return_item",
+                        "steel_return_item",
+                        "section_break_3",
+                        "pig_iron_item",
+                        "ci_scrap_item",
+                        "new_scrap_item",
+                        "column_break_3",
+                        "burnt_scrap_item",
+                        "coke_item",
+                        "limestone_item",
+                        "section_break_4",
+                        "bentonite_item",
+                        "coal_dust_item",
+                        "column_break_4",
+                        "new_sand_item",
+                        "default_spec_fm",
+                        "default_spec_hand",
+                        "section_break_5",
+                        "melting_loss_pct",
+                        "bentonite_per_batch",
+                        "coal_dust_per_batch",
+                        "column_break_5",
+                        "power_rate",
+                        "kwh_per_mt_target",
+                        "return_metal_rate",
+                        "section_break_6",
+                        "auto_stock_entries",
+                        "auto_rejection_remelt",
+                        "auto_pm_jobs",
+                        "column_break_6",
+                        "rejection_alert_pct",
+                        "calibration_alert_days",
+                        "daily_summary_recipients"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "company",
+                       "fieldtype":  "Link",
+                       "label":  "Company",
+                       "options":  "Company",
+                       "reqd":  1
+                   },
+                   {
+                       "fieldname":  "section_break_1",
+                       "fieldtype":  "Section Break",
+                       "label":  "Warehouses"
+                   },
+                   {
+                       "fieldname":  "rm_warehouse",
+                       "fieldtype":  "Link",
+                       "label":  "Raw Material Store",
+                       "options":  "Warehouse",
+                       "reqd":  1
+                   },
+                   {
+                       "fieldname":  "consumable_warehouse",
+                       "fieldtype":  "Link",
+                       "label":  "Consumable / Spares Store",
+                       "options":  "Warehouse"
+                   },
+                   {
+                       "fieldname":  "return_warehouse",
+                       "fieldtype":  "Link",
+                       "label":  "Foundry Return Yard",
+                       "options":  "Warehouse",
+                       "reqd":  1
+                   },
+                   {
+                       "fieldname":  "column_break_1",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "wip_cast_warehouse",
+                       "fieldtype":  "Link",
+                       "label":  "WIP - Cast (Rough)",
+                       "options":  "Warehouse",
+                       "reqd":  1
+                   },
+                   {
+                       "fieldname":  "wip_uf_warehouse",
+                       "fieldtype":  "Link",
+                       "label":  "WIP - Unfinished",
+                       "options":  "Warehouse",
+                       "reqd":  1
+                   },
+                   {
+                       "fieldname":  "fg_warehouse",
+                       "fieldtype":  "Link",
+                       "label":  "Finished Goods",
+                       "options":  "Warehouse",
+                       "reqd":  1
+                   },
+                   {
+                       "fieldname":  "section_break_2",
+                       "fieldtype":  "Section Break",
+                       "label":  "Return Metal Items"
+                   },
+                   {
+                       "fieldname":  "di_return_item",
+                       "fieldtype":  "Link",
+                       "label":  "DI Return Item",
+                       "options":  "Item"
+                   },
+                   {
+                       "fieldname":  "ci_return_item",
+                       "fieldtype":  "Link",
+                       "label":  "CI Return Item",
+                       "options":  "Item"
+                   },
+                   {
+                       "fieldname":  "column_break_2",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "ms_return_item",
+                       "fieldtype":  "Link",
+                       "label":  "MS Return Item",
+                       "options":  "Item"
+                   },
+                   {
+                       "fieldname":  "steel_return_item",
+                       "fieldtype":  "Link",
+                       "label":  "Steel Return Item",
+                       "options":  "Item"
+                   },
+                   {
+                       "fieldname":  "section_break_3",
+                       "fieldtype":  "Section Break",
+                       "label":  "Cupola Charge Items",
+                       "collapsible":  1
+                   },
+                   {
+                       "fieldname":  "pig_iron_item",
+                       "fieldtype":  "Link",
+                       "label":  "Pig Iron Item",
+                       "options":  "Item"
+                   },
+                   {
+                       "fieldname":  "ci_scrap_item",
+                       "fieldtype":  "Link",
+                       "label":  "CI Scrap Item",
+                       "options":  "Item"
+                   },
+                   {
+                       "fieldname":  "new_scrap_item",
+                       "fieldtype":  "Link",
+                       "label":  "New Scrap Item",
+                       "options":  "Item"
+                   },
+                   {
+                       "fieldname":  "column_break_3",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "burnt_scrap_item",
+                       "fieldtype":  "Link",
+                       "label":  "Burnt Scrap Item",
+                       "options":  "Item"
+                   },
+                   {
+                       "fieldname":  "coke_item",
+                       "fieldtype":  "Link",
+                       "label":  "Hard Coke Item",
+                       "options":  "Item"
+                   },
+                   {
+                       "fieldname":  "limestone_item",
+                       "fieldtype":  "Link",
+                       "label":  "Lime Stone Item",
+                       "options":  "Item"
+                   },
+                   {
+                       "fieldname":  "section_break_4",
+                       "fieldtype":  "Section Break",
+                       "label":  "Sand Plant Items",
+                       "collapsible":  1
+                   },
+                   {
+                       "fieldname":  "bentonite_item",
+                       "fieldtype":  "Link",
+                       "label":  "Bentonite Item",
+                       "options":  "Item"
+                   },
+                   {
+                       "fieldname":  "coal_dust_item",
+                       "fieldtype":  "Link",
+                       "label":  "Coal Dust Item",
+                       "options":  "Item"
+                   },
+                   {
+                       "fieldname":  "column_break_4",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "new_sand_item",
+                       "fieldtype":  "Link",
+                       "label":  "New Sand Item",
+                       "options":  "Item"
+                   },
+                   {
+                       "fieldname":  "default_spec_fm",
+                       "fieldtype":  "Link",
+                       "label":  "Default Sand Spec - Machine",
+                       "options":  "Sand Specification"
+                   },
+                   {
+                       "fieldname":  "default_spec_hand",
+                       "fieldtype":  "Link",
+                       "label":  "Default Sand Spec - Hand",
+                       "options":  "Sand Specification"
+                   },
+                   {
+                       "fieldname":  "section_break_5",
+                       "fieldtype":  "Section Break",
+                       "label":  "Constants"
+                   },
+                   {
+                       "fieldname":  "melting_loss_pct",
+                       "fieldtype":  "Percent",
+                       "label":  "Estimated Melting Loss %",
+                       "default":  "5"
+                   },
+                   {
+                       "fieldname":  "bentonite_per_batch",
+                       "fieldtype":  "Float",
+                       "label":  "Bentonite per Sand Batch (kg)",
+                       "default":  "3.5"
+                   },
+                   {
+                       "fieldname":  "coal_dust_per_batch",
+                       "fieldtype":  "Float",
+                       "label":  "Coal Dust per Sand Batch (kg)",
+                       "default":  "1"
+                   },
+                   {
+                       "fieldname":  "column_break_5",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "power_rate",
+                       "fieldtype":  "Currency",
+                       "label":  "Power Rate per kWh",
+                       "default":  "8.2"
+                   },
+                   {
+                       "fieldname":  "kwh_per_mt_target",
+                       "fieldtype":  "Float",
+                       "label":  "Target kWh per MT",
+                       "default":  "620"
+                   },
+                   {
+                       "fieldname":  "return_metal_rate",
+                       "fieldtype":  "Currency",
+                       "label":  "Return Metal Valuation per kg",
+                       "default":  "41.5"
+                   },
+                   {
+                       "fieldname":  "section_break_6",
+                       "fieldtype":  "Section Break",
+                       "label":  "Automation"
+                   },
+                   {
+                       "fieldname":  "auto_stock_entries",
+                       "fieldtype":  "Check",
+                       "label":  "Create Stock Entries Automatically",
+                       "default":  "1"
+                   },
+                   {
+                       "fieldname":  "auto_rejection_remelt",
+                       "fieldtype":  "Check",
+                       "label":  "Convert Rejections to Return Metal Automatically",
+                       "default":  "1"
+                   },
+                   {
+                       "fieldname":  "auto_pm_jobs",
+                       "fieldtype":  "Check",
+                       "label":  "Create PM Jobs Automatically",
+                       "default":  "1"
+                   },
+                   {
+                       "fieldname":  "column_break_6",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "rejection_alert_pct",
+                       "fieldtype":  "Percent",
+                       "label":  "Moulder Weekly Rejection Alert %",
+                       "default":  "8"
+                   },
+                   {
+                       "fieldname":  "calibration_alert_days",
+                       "fieldtype":  "Int",
+                       "label":  "Calibration Reminder (days before due)",
+                       "default":  "7"
+                   },
+                   {
+                       "fieldname":  "daily_summary_recipients",
+                       "fieldtype":  "Small Text",
+                       "label":  "Daily Summary Email Recipients",
+                       "description":  "One email per line. Sent at day close."
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-07 12:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Masters",
+    "name":  "Foundry Settings",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "modified",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  1,
+    "permissions":  [
+                        {
+                            "role":  "System Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "print":  1,
+                            "email":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Manufacturing Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "print":  1,
+                            "email":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Manufacturing User",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "print":  1,
+                            "email":  1,
+                            "share":  0
+                        },
+                        {
+                            "role":  "Stock User",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "print":  1,
+                            "email":  1,
+                            "share":  0
+                        },
+                        {
+                            "role":  "Quality Manager",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "print":  1,
+                            "email":  1,
+                            "share":  0
+                        },
+                        {
+                            "role":  "Maintenance User",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "print":  1,
+                            "email":  1,
+                            "share":  0
+                        }
+                    ],
+    "issingle":  1
+}

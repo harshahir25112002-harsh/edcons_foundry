@@ -1,0 +1,257 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-07 12:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "posting_date",
+                        "shift",
+                        "machine",
+                        "column_break_1",
+                        "operator",
+                        "manpower",
+                        "working_hours",
+                        "column_break_2",
+                        "time_from",
+                        "time_to",
+                        "section_break_1",
+                        "get_pending",
+                        "lines",
+                        "section_break_2",
+                        "total_cycles",
+                        "total_pcs",
+                        "column_break_3",
+                        "total_kgs",
+                        "total_rejected",
+                        "column_break_4",
+                        "checked_by",
+                        "remarks",
+                        "amended_from"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "posting_date",
+                       "fieldtype":  "Date",
+                       "label":  "Date",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "in_standard_filter":  1,
+                       "default":  "Today"
+                   },
+                   {
+                       "fieldname":  "shift",
+                       "fieldtype":  "Select",
+                       "label":  "Shift",
+                       "options":  "Day\nNight",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "machine",
+                       "fieldtype":  "Link",
+                       "label":  "Machine",
+                       "options":  "Asset"
+                   },
+                   {
+                       "fieldname":  "column_break_1",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "operator",
+                       "fieldtype":  "Link",
+                       "label":  "Operator",
+                       "options":  "Employee"
+                   },
+                   {
+                       "fieldname":  "manpower",
+                       "fieldtype":  "Int",
+                       "label":  "Manpower Involved"
+                   },
+                   {
+                       "fieldname":  "working_hours",
+                       "fieldtype":  "Float",
+                       "label":  "Working Hours"
+                   },
+                   {
+                       "fieldname":  "column_break_2",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "time_from",
+                       "fieldtype":  "Time",
+                       "label":  "From"
+                   },
+                   {
+                       "fieldname":  "time_to",
+                       "fieldtype":  "Time",
+                       "label":  "To"
+                   },
+                   {
+                       "fieldname":  "section_break_1",
+                       "fieldtype":  "Section Break",
+                       "label":  "Items Blasted"
+                   },
+                   {
+                       "fieldname":  "get_pending",
+                       "fieldtype":  "Button",
+                       "label":  "Get Castings Waiting for Shot Blast"
+                   },
+                   {
+                       "fieldname":  "lines",
+                       "fieldtype":  "Table",
+                       "label":  "Items",
+                       "options":  "Shot Blast Line",
+                       "reqd":  1
+                   },
+                   {
+                       "fieldname":  "section_break_2",
+                       "fieldtype":  "Section Break",
+                       "label":  "Totals"
+                   },
+                   {
+                       "fieldname":  "total_cycles",
+                       "fieldtype":  "Int",
+                       "label":  "Cycles",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "total_pcs",
+                       "fieldtype":  "Int",
+                       "label":  "Total Qty (pcs)",
+                       "read_only":  1,
+                       "bold":  1,
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "column_break_3",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "total_kgs",
+                       "fieldtype":  "Float",
+                       "label":  "Total Qty (kg)",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "total_rejected",
+                       "fieldtype":  "Int",
+                       "label":  "Rejected (pcs)",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "column_break_4",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "checked_by",
+                       "fieldtype":  "Link",
+                       "label":  "Checked By",
+                       "options":  "User"
+                   },
+                   {
+                       "fieldname":  "remarks",
+                       "fieldtype":  "Small Text",
+                       "label":  "Remarks"
+                   },
+                   {
+                       "fieldname":  "amended_from",
+                       "fieldtype":  "Link",
+                       "label":  "Amended From",
+                       "options":  "Shot Blast Log",
+                       "read_only":  1,
+                       "no_copy":  1,
+                       "print_hide":  1,
+                       "search_index":  1
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-07 12:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Production",
+    "name":  "Shot Blast Log",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "posting_date",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  1,
+    "permissions":  [
+                        {
+                            "role":  "System Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  1,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1,
+                            "submit":  1,
+                            "cancel":  1,
+                            "amend":  1
+                        },
+                        {
+                            "role":  "Manufacturing Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  1,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1,
+                            "submit":  1,
+                            "cancel":  1,
+                            "amend":  1
+                        },
+                        {
+                            "role":  "Manufacturing User",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1,
+                            "submit":  1
+                        },
+                        {
+                            "role":  "Stock Manager",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        },
+                        {
+                            "role":  "Quality Manager",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        }
+                    ],
+    "is_submittable":  1,
+    "autoname":  "SB-.YYYY.-.#####",
+    "naming_rule":  "Expression (old style)"
+}

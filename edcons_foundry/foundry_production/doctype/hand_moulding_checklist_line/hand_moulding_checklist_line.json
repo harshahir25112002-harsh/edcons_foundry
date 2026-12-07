@@ -1,0 +1,149 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-07 12:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "pattern",
+                        "marking_india",
+                        "marking_kiswok",
+                        "marking_en124",
+                        "marking_size",
+                        "marking_grade",
+                        "load_class",
+                        "badges_ok",
+                        "heat_date_code",
+                        "pattern_condition",
+                        "pattern_checkers",
+                        "in_gates",
+                        "core_print",
+                        "key_hole",
+                        "core_box",
+                        "result"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "pattern",
+                       "fieldtype":  "Link",
+                       "label":  "Pattern",
+                       "options":  "Foundry Pattern",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "columns":  2
+                   },
+                   {
+                       "fieldname":  "marking_india",
+                       "fieldtype":  "Check",
+                       "label":  "INDIA"
+                   },
+                   {
+                       "fieldname":  "marking_kiswok",
+                       "fieldtype":  "Check",
+                       "label":  "KISWOK"
+                   },
+                   {
+                       "fieldname":  "marking_en124",
+                       "fieldtype":  "Check",
+                       "label":  "EN 124-2"
+                   },
+                   {
+                       "fieldname":  "marking_size",
+                       "fieldtype":  "Check",
+                       "label":  "Size"
+                   },
+                   {
+                       "fieldname":  "marking_grade",
+                       "fieldtype":  "Select",
+                       "label":  "Metal Grade",
+                       "options":  "\nCI\nDI",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "load_class",
+                       "fieldtype":  "Select",
+                       "label":  "Load Class",
+                       "options":  "\nA15\nB125\nC250\nD400\nE600\nF900",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "badges_ok",
+                       "fieldtype":  "Check",
+                       "label":  "Badges as per Drawing"
+                   },
+                   {
+                       "fieldname":  "heat_date_code",
+                       "fieldtype":  "Data",
+                       "label":  "Heat No. and Date Code",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "pattern_condition",
+                       "fieldtype":  "Select",
+                       "label":  "Pattern Condition",
+                       "options":  "OK\nNot OK",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "pattern_checkers",
+                       "fieldtype":  "Select",
+                       "label":  "Pattern Checkers",
+                       "options":  "OK\nNot OK"
+                   },
+                   {
+                       "fieldname":  "in_gates",
+                       "fieldtype":  "Select",
+                       "label":  "In Gates",
+                       "options":  "OK\nNot OK"
+                   },
+                   {
+                       "fieldname":  "core_print",
+                       "fieldtype":  "Select",
+                       "label":  "Core Print",
+                       "options":  "OK\nNot OK"
+                   },
+                   {
+                       "fieldname":  "key_hole",
+                       "fieldtype":  "Select",
+                       "label":  "Key Hole",
+                       "options":  "OK\nNot OK"
+                   },
+                   {
+                       "fieldname":  "core_box",
+                       "fieldtype":  "Select",
+                       "label":  "Core Box",
+                       "options":  "OK\nNot OK"
+                   },
+                   {
+                       "fieldname":  "result",
+                       "fieldtype":  "Select",
+                       "label":  "Result",
+                       "options":  "OK\nNot OK",
+                       "read_only":  1,
+                       "in_list_view":  1
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-07 12:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Production",
+    "name":  "Hand Moulding Checklist Line",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "modified",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  0,
+    "istable":  1,
+    "editable_grid":  1,
+    "permissions":  [
+
+                    ]
+}

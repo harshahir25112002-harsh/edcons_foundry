@@ -1,0 +1,9 @@
+{
+  "name": "edcons_foundry",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Front-end dependencies for EDCONS Foundry (Command Centre charts)",
+  "dependencies": {
+    "echarts": "^5.5.1"
+  }
+}

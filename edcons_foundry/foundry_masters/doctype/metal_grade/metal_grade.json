@@ -1,0 +1,299 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-07 12:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "grade_name",
+                        "material",
+                        "standard",
+                        "section_break_1",
+                        "c_min",
+                        "c_max",
+                        "si_min",
+                        "si_max",
+                        "column_break_1",
+                        "mn_max",
+                        "p_max",
+                        "s_max",
+                        "column_break_2",
+                        "mg_min",
+                        "mg_max",
+                        "ce_min",
+                        "ce_max",
+                        "section_break_2",
+                        "uts_min",
+                        "proof_min",
+                        "elongation_min",
+                        "column_break_3",
+                        "hardness_min",
+                        "hardness_max",
+                        "nodularity_min",
+                        "section_break_3",
+                        "tapping_temp_min",
+                        "tapping_temp_max",
+                        "column_break_4",
+                        "pouring_temp_min"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "grade_name",
+                       "fieldtype":  "Data",
+                       "label":  "Grade",
+                       "reqd":  1,
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "material",
+                       "fieldtype":  "Select",
+                       "label":  "Material",
+                       "options":  "DI\nCI\nMS\nSteel",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "in_standard_filter":  1
+                   },
+                   {
+                       "fieldname":  "standard",
+                       "fieldtype":  "Data",
+                       "label":  "Standard",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "section_break_1",
+                       "fieldtype":  "Section Break",
+                       "label":  "Chemistry Limits (%)"
+                   },
+                   {
+                       "fieldname":  "c_min",
+                       "fieldtype":  "Float",
+                       "label":  "C Min",
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "c_max",
+                       "fieldtype":  "Float",
+                       "label":  "C Max",
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "si_min",
+                       "fieldtype":  "Float",
+                       "label":  "Si Min",
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "si_max",
+                       "fieldtype":  "Float",
+                       "label":  "Si Max",
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "column_break_1",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "mn_max",
+                       "fieldtype":  "Float",
+                       "label":  "Mn Max",
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "p_max",
+                       "fieldtype":  "Float",
+                       "label":  "P Max",
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "s_max",
+                       "fieldtype":  "Float",
+                       "label":  "S Max",
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "column_break_2",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "mg_min",
+                       "fieldtype":  "Float",
+                       "label":  "Mg Min",
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "mg_max",
+                       "fieldtype":  "Float",
+                       "label":  "Mg Max",
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "ce_min",
+                       "fieldtype":  "Float",
+                       "label":  "CE Min",
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "ce_max",
+                       "fieldtype":  "Float",
+                       "label":  "CE Max",
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "section_break_2",
+                       "fieldtype":  "Section Break",
+                       "label":  "Mechanical"
+                   },
+                   {
+                       "fieldname":  "uts_min",
+                       "fieldtype":  "Float",
+                       "label":  "UTS Min (N/mm²)"
+                   },
+                   {
+                       "fieldname":  "proof_min",
+                       "fieldtype":  "Float",
+                       "label":  "0.2% Proof Min (N/mm²)"
+                   },
+                   {
+                       "fieldname":  "elongation_min",
+                       "fieldtype":  "Float",
+                       "label":  "Elongation Min %"
+                   },
+                   {
+                       "fieldname":  "column_break_3",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "hardness_min",
+                       "fieldtype":  "Float",
+                       "label":  "Hardness Min (BHN)"
+                   },
+                   {
+                       "fieldname":  "hardness_max",
+                       "fieldtype":  "Float",
+                       "label":  "Hardness Max (BHN)"
+                   },
+                   {
+                       "fieldname":  "nodularity_min",
+                       "fieldtype":  "Percent",
+                       "label":  "Nodularity Min %"
+                   },
+                   {
+                       "fieldname":  "section_break_3",
+                       "fieldtype":  "Section Break",
+                       "label":  "Temperatures (°C)"
+                   },
+                   {
+                       "fieldname":  "tapping_temp_min",
+                       "fieldtype":  "Float",
+                       "label":  "Tapping Temp Min"
+                   },
+                   {
+                       "fieldname":  "tapping_temp_max",
+                       "fieldtype":  "Float",
+                       "label":  "Tapping Temp Max"
+                   },
+                   {
+                       "fieldname":  "column_break_4",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "pouring_temp_min",
+                       "fieldtype":  "Float",
+                       "label":  "Pouring Temp Min"
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-07 12:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Masters",
+    "name":  "Metal Grade",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "modified",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  1,
+    "permissions":  [
+                        {
+                            "role":  "System Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  1,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Manufacturing Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  1,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Manufacturing User",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        },
+                        {
+                            "role":  "Stock User",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        },
+                        {
+                            "role":  "Quality Manager",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        },
+                        {
+                            "role":  "Maintenance User",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        }
+                    ],
+    "autoname":  "field:grade_name",
+    "naming_rule":  "By fieldname"
+}

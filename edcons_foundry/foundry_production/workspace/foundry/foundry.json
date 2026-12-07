@@ -1,0 +1,802 @@
+{
+    "charts":  [
+
+               ],
+    "content":  "[{\"id\":\"fdy00001\",\"type\":\"header\",\"data\":{\"text\":\"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eFoundry\\u003c/b\\u003e\\u003c/span\\u003e\",\"col\":12}},{\"id\":\"fdy00002\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Command Centre\",\"col\":3}},{\"id\":\"fdy00003\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Foundry Heat\",\"col\":3}},{\"id\":\"fdy00004\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Production Report\",\"col\":3}},{\"id\":\"fdy00005\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"First Line Inspection\",\"col\":3}},{\"id\":\"fdy00006\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Finishing Inspection\",\"col\":3}},{\"id\":\"fdy00007\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Daily Melt and Cost\",\"col\":3}},{\"id\":\"fdy00008\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Rejection Analysis\",\"col\":3}},{\"id\":\"fdy00009\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"PM Job\",\"col\":3}},{\"id\":\"fdy00010\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"fdy00011\",\"type\":\"header\",\"data\":{\"text\":\"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eShop floor, quality and maintenance\\u003c/b\\u003e\\u003c/span\\u003e\",\"col\":12}},{\"id\":\"fdy00012\",\"type\":\"card\",\"data\":{\"card_name\":\"Melting\",\"col\":4}},{\"id\":\"fdy00013\",\"type\":\"card\",\"data\":{\"card_name\":\"Moulding and Sand\",\"col\":4}},{\"id\":\"fdy00014\",\"type\":\"card\",\"data\":{\"card_name\":\"Cleaning and Finishing\",\"col\":4}},{\"id\":\"fdy00015\",\"type\":\"card\",\"data\":{\"card_name\":\"Quality\",\"col\":4}},{\"id\":\"fdy00016\",\"type\":\"card\",\"data\":{\"card_name\":\"Maintenance\",\"col\":4}},{\"id\":\"fdy00017\",\"type\":\"card\",\"data\":{\"card_name\":\"Foundry Reports\",\"col\":4}},{\"id\":\"fdy00018\",\"type\":\"card\",\"data\":{\"card_name\":\"Buying, Stock and Sales\",\"col\":4}},{\"id\":\"fdy00019\",\"type\":\"card\",\"data\":{\"card_name\":\"Masters and Settings\",\"col\":4}}]",
+    "creation":  "2026-12-07 10:00:00.000000",
+    "custom_blocks":  [
+
+                      ],
+    "docstatus":  0,
+    "doctype":  "Workspace",
+    "for_user":  "",
+    "hide_custom":  0,
+    "icon":  "tool",
+    "idx":  0,
+    "indicator_color":  "",
+    "is_hidden":  0,
+    "label":  "Foundry",
+    "links":  [
+                  {
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Melting",
+                      "link_count":  5,
+                      "onboard":  0,
+                      "type":  "Card Break"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Foundry Heat",
+                      "link_count":  0,
+                      "link_to":  "Foundry Heat",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Cupola Heat",
+                      "link_count":  0,
+                      "link_to":  "Cupola Heat",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Spectro Analysis",
+                      "link_count":  0,
+                      "link_to":  "Spectro Analysis",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Pouring Log",
+                      "link_count":  0,
+                      "link_to":  "Pouring Log",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Meter Reading",
+                      "link_count":  0,
+                      "link_to":  "Meter Reading",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Moulding and Sand",
+                      "link_count":  5,
+                      "onboard":  0,
+                      "type":  "Card Break"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Moulding Checklist",
+                      "link_count":  0,
+                      "link_to":  "Moulding Checklist",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Hand Moulding Checklist",
+                      "link_count":  0,
+                      "link_to":  "Hand Moulding Checklist",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Sand Mix Batch Log",
+                      "link_count":  0,
+                      "link_to":  "Sand Mix Batch Log",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Sand Test",
+                      "link_count":  0,
+                      "link_to":  "Sand Test",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Labour Deployment",
+                      "link_count":  0,
+                      "link_to":  "Labour Deployment",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Cleaning and Finishing",
+                      "link_count":  5,
+                      "onboard":  0,
+                      "type":  "Card Break"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Foundry Production Report",
+                      "link_count":  0,
+                      "link_to":  "Foundry Production Report",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Shot Blast Log",
+                      "link_count":  0,
+                      "link_to":  "Shot Blast Log",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Grinding Report",
+                      "link_count":  0,
+                      "link_to":  "Grinding Report",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "First Line Inspection",
+                      "link_count":  0,
+                      "link_to":  "First Line Inspection",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Finishing Inspection",
+                      "link_count":  0,
+                      "link_to":  "Finishing Inspection",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Quality",
+                      "link_count":  8,
+                      "onboard":  0,
+                      "type":  "Card Break"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Casting Rejection",
+                      "link_count":  0,
+                      "link_to":  "Casting Rejection",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Visual Inspection",
+                      "link_count":  0,
+                      "link_to":  "Visual Inspection",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Casting Weight Log",
+                      "link_count":  0,
+                      "link_to":  "Casting Weight Log",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Load Test Report",
+                      "link_count":  0,
+                      "link_to":  "Load Test Report",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Microstructure Test",
+                      "link_count":  0,
+                      "link_to":  "Microstructure Test",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Tensile Test",
+                      "link_count":  0,
+                      "link_to":  "Tensile Test",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Pattern Inspection",
+                      "link_count":  0,
+                      "link_to":  "Pattern Inspection",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Instrument Calibration",
+                      "link_count":  0,
+                      "link_to":  "Instrument Calibration",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Maintenance",
+                      "link_count":  6,
+                      "onboard":  0,
+                      "type":  "Card Break"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "PM Plan",
+                      "link_count":  0,
+                      "link_to":  "PM Plan",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "PM Job",
+                      "link_count":  0,
+                      "link_to":  "PM Job",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Breakdown Log",
+                      "link_count":  0,
+                      "link_to":  "Breakdown Log",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Machine Daily Checklist",
+                      "link_count":  0,
+                      "link_to":  "Machine Daily Checklist",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Weekly Maintenance Book",
+                      "link_count":  0,
+                      "link_to":  "Weekly Maintenance Book",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Shot Blast Wear Log",
+                      "link_count":  0,
+                      "link_to":  "Shot Blast Wear Log",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Foundry Reports",
+                      "link_count":  8,
+                      "onboard":  0,
+                      "type":  "Card Break"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  1,
+                      "label":  "Daily Melt and Cost",
+                      "link_count":  0,
+                      "link_to":  "Daily Melt and Cost",
+                      "link_type":  "Report",
+                      "onboard":  0,
+                      "type":  "Link",
+                      "report_ref_doctype":  "Foundry Heat"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  1,
+                      "label":  "Melting Charge Summary",
+                      "link_count":  0,
+                      "link_to":  "Melting Charge Summary",
+                      "link_type":  "Report",
+                      "onboard":  0,
+                      "type":  "Link",
+                      "report_ref_doctype":  "Foundry Heat"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  1,
+                      "label":  "Rejection Analysis",
+                      "link_count":  0,
+                      "link_to":  "Rejection Analysis",
+                      "link_type":  "Report",
+                      "onboard":  0,
+                      "type":  "Link",
+                      "report_ref_doctype":  "Casting Rejection"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  1,
+                      "label":  "Moulder Production",
+                      "link_count":  0,
+                      "link_to":  "Moulder Production",
+                      "link_type":  "Report",
+                      "onboard":  0,
+                      "type":  "Link",
+                      "report_ref_doctype":  "Foundry Production Report"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  1,
+                      "label":  "Order Position",
+                      "link_count":  0,
+                      "link_to":  "Order Position",
+                      "link_type":  "Report",
+                      "onboard":  0,
+                      "type":  "Link",
+                      "report_ref_doctype":  "Sales Order"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  1,
+                      "label":  "Finishing Stock in Hand",
+                      "link_count":  0,
+                      "link_to":  "Finishing Stock in Hand",
+                      "link_type":  "Report",
+                      "onboard":  0,
+                      "type":  "Link",
+                      "report_ref_doctype":  "Finishing Inspection"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  1,
+                      "label":  "Power Consumption",
+                      "link_count":  0,
+                      "link_to":  "Power Consumption",
+                      "link_type":  "Report",
+                      "onboard":  0,
+                      "type":  "Link",
+                      "report_ref_doctype":  "Meter Reading"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  1,
+                      "label":  "PM Plan vs Performed",
+                      "link_count":  0,
+                      "link_to":  "PM Plan vs Performed",
+                      "link_type":  "Report",
+                      "onboard":  0,
+                      "type":  "Link",
+                      "report_ref_doctype":  "PM Plan"
+                  },
+                  {
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Buying, Stock and Sales",
+                      "link_count":  8,
+                      "onboard":  0,
+                      "type":  "Card Break"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Material Request",
+                      "link_count":  0,
+                      "link_to":  "Material Request",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Purchase Order",
+                      "link_count":  0,
+                      "link_to":  "Purchase Order",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Purchase Receipt",
+                      "link_count":  0,
+                      "link_to":  "Purchase Receipt",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Stock Entry",
+                      "link_count":  0,
+                      "link_to":  "Stock Entry",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  1,
+                      "label":  "Stock Balance",
+                      "link_count":  0,
+                      "link_to":  "Stock Balance",
+                      "link_type":  "Report",
+                      "onboard":  0,
+                      "type":  "Link",
+                      "report_ref_doctype":  "Stock Ledger Entry"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Sales Order",
+                      "link_count":  0,
+                      "link_to":  "Sales Order",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Delivery Note",
+                      "link_count":  0,
+                      "link_to":  "Delivery Note",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Sales Invoice",
+                      "link_count":  0,
+                      "link_to":  "Sales Invoice",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Masters and Settings",
+                      "link_count":  12,
+                      "onboard":  0,
+                      "type":  "Card Break"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Foundry Settings",
+                      "link_count":  0,
+                      "link_to":  "Foundry Settings",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Item",
+                      "link_count":  0,
+                      "link_to":  "Item",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Customer",
+                      "link_count":  0,
+                      "link_to":  "Customer",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Foundry Furnace",
+                      "link_count":  0,
+                      "link_to":  "Foundry Furnace",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Foundry Moulder",
+                      "link_count":  0,
+                      "link_to":  "Foundry Moulder",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Foundry Pattern",
+                      "link_count":  0,
+                      "link_to":  "Foundry Pattern",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Metal Grade",
+                      "link_count":  0,
+                      "link_to":  "Metal Grade",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Casting Defect",
+                      "link_count":  0,
+                      "link_to":  "Casting Defect",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Sand Specification",
+                      "link_count":  0,
+                      "link_to":  "Sand Specification",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Inoculation Chart",
+                      "link_count":  0,
+                      "link_to":  "Inoculation Chart",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Foundry Checklist Template",
+                      "link_count":  0,
+                      "link_to":  "Foundry Checklist Template",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  },
+                  {
+                      "dependencies":  "",
+                      "hidden":  0,
+                      "is_query_report":  0,
+                      "label":  "Foundry Activity",
+                      "link_count":  0,
+                      "link_to":  "Foundry Activity",
+                      "link_type":  "DocType",
+                      "onboard":  0,
+                      "type":  "Link"
+                  }
+              ],
+    "modified":  "2026-12-07 10:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Production",
+    "name":  "Foundry",
+    "number_cards":  [
+
+                     ],
+    "owner":  "Administrator",
+    "parent_page":  "",
+    "public":  1,
+    "quick_lists":  [
+
+                    ],
+    "restrict_to_domain":  "",
+    "roles":  [
+
+              ],
+    "sequence_id":  8,
+    "shortcuts":  [
+                      {
+                          "color":  "Orange",
+                          "format":  "",
+                          "label":  "Command Centre",
+                          "link_to":  "foundry-command-centre",
+                          "type":  "Page"
+                      },
+                      {
+                          "color":  "Red",
+                          "format":  "{} running",
+                          "label":  "Foundry Heat",
+                          "link_to":  "Foundry Heat",
+                          "type":  "DocType",
+                          "stats_filter":  "[[\"Foundry Heat\",\"docstatus\",\"=\",\"0\"]]"
+                      },
+                      {
+                          "color":  "Blue",
+                          "format":  "",
+                          "label":  "Production Report",
+                          "link_to":  "Foundry Production Report",
+                          "type":  "DocType"
+                      },
+                      {
+                          "color":  "Purple",
+                          "format":  "",
+                          "label":  "First Line Inspection",
+                          "link_to":  "First Line Inspection",
+                          "type":  "DocType"
+                      },
+                      {
+                          "color":  "Green",
+                          "format":  "",
+                          "label":  "Finishing Inspection",
+                          "link_to":  "Finishing Inspection",
+                          "type":  "DocType"
+                      },
+                      {
+                          "color":  "Grey",
+                          "format":  "",
+                          "label":  "Daily Melt and Cost",
+                          "link_to":  "Daily Melt and Cost",
+                          "type":  "Report",
+                          "doc_view":  ""
+                      },
+                      {
+                          "color":  "Red",
+                          "format":  "",
+                          "label":  "Rejection Analysis",
+                          "link_to":  "Rejection Analysis",
+                          "type":  "Report",
+                          "doc_view":  ""
+                      },
+                      {
+                          "color":  "Yellow",
+                          "format":  "{} overdue",
+                          "label":  "PM Job",
+                          "link_to":  "PM Job",
+                          "type":  "DocType",
+                          "stats_filter":  "[[\"PM Job\",\"status\",\"=\",\"Overdue\"]]"
+                      }
+                  ],
+    "title":  "Foundry"
+}

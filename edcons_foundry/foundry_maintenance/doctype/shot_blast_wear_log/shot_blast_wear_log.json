@@ -1,0 +1,172 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-07 12:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "posting_date",
+                        "machine",
+                        "hours_meter",
+                        "column_break_1",
+                        "hours_since_last",
+                        "reason",
+                        "section_break_1",
+                        "impeller_1_blades",
+                        "impeller_2_blades",
+                        "side_liner",
+                        "column_break_2",
+                        "narrow_liner",
+                        "round_hopper_bati",
+                        "shot_wheels"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "posting_date",
+                       "fieldtype":  "Date",
+                       "label":  "Date",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "in_standard_filter":  1,
+                       "default":  "Today"
+                   },
+                   {
+                       "fieldname":  "machine",
+                       "fieldtype":  "Link",
+                       "label":  "Machine",
+                       "options":  "Asset",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "hours_meter",
+                       "fieldtype":  "Float",
+                       "label":  "Hours Meter Reading",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "column_break_1",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "hours_since_last",
+                       "fieldtype":  "Float",
+                       "label":  "Hours Since Last Change",
+                       "read_only":  1,
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "reason",
+                       "fieldtype":  "Small Text",
+                       "label":  "Reason"
+                   },
+                   {
+                       "fieldname":  "section_break_1",
+                       "fieldtype":  "Section Break",
+                       "label":  "Parts Replaced"
+                   },
+                   {
+                       "fieldname":  "impeller_1_blades",
+                       "fieldtype":  "Int",
+                       "label":  "Impeller 1 Shot Blades (of 4)"
+                   },
+                   {
+                       "fieldname":  "impeller_2_blades",
+                       "fieldtype":  "Int",
+                       "label":  "Impeller 2 Shot Blades (of 4)"
+                   },
+                   {
+                       "fieldname":  "side_liner",
+                       "fieldtype":  "Int",
+                       "label":  "Side Liner"
+                   },
+                   {
+                       "fieldname":  "column_break_2",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "narrow_liner",
+                       "fieldtype":  "Int",
+                       "label":  "Narrow Liner"
+                   },
+                   {
+                       "fieldname":  "round_hopper_bati",
+                       "fieldtype":  "Int",
+                       "label":  "Round Hopper Bati"
+                   },
+                   {
+                       "fieldname":  "shot_wheels",
+                       "fieldtype":  "Int",
+                       "label":  "Shot Wheels"
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-07 12:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Maintenance",
+    "name":  "Shot Blast Wear Log",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "posting_date",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  1,
+    "permissions":  [
+                        {
+                            "role":  "System Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  1,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Maintenance Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  1,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Maintenance User",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Manufacturing Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        }
+                    ],
+    "autoname":  "SBW-.YYYY.-.#####",
+    "naming_rule":  "Expression (old style)"
+}

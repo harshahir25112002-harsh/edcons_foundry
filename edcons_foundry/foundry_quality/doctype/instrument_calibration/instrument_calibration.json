@@ -1,0 +1,187 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-07 12:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "instrument",
+                        "instrument_id",
+                        "measuring_range",
+                        "least_count",
+                        "column_break_1",
+                        "calibration_date",
+                        "frequency_months",
+                        "due_date",
+                        "column_break_2",
+                        "agency",
+                        "certificate_no",
+                        "result",
+                        "certificate",
+                        "remarks"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "instrument",
+                       "fieldtype":  "Link",
+                       "label":  "Instrument",
+                       "options":  "Asset",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "in_standard_filter":  1
+                   },
+                   {
+                       "fieldname":  "instrument_id",
+                       "fieldtype":  "Data",
+                       "label":  "Instrument ID"
+                   },
+                   {
+                       "fieldname":  "measuring_range",
+                       "fieldtype":  "Data",
+                       "label":  "Range"
+                   },
+                   {
+                       "fieldname":  "least_count",
+                       "fieldtype":  "Data",
+                       "label":  "Least Count"
+                   },
+                   {
+                       "fieldname":  "column_break_1",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "calibration_date",
+                       "fieldtype":  "Date",
+                       "label":  "Calibration Date",
+                       "reqd":  1,
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "frequency_months",
+                       "fieldtype":  "Int",
+                       "label":  "Frequency (months)",
+                       "default":  "12"
+                   },
+                   {
+                       "fieldname":  "due_date",
+                       "fieldtype":  "Date",
+                       "label":  "Next Due Date",
+                       "read_only":  1,
+                       "in_list_view":  1,
+                       "in_standard_filter":  1
+                   },
+                   {
+                       "fieldname":  "column_break_2",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "agency",
+                       "fieldtype":  "Data",
+                       "label":  "Calibration Agency"
+                   },
+                   {
+                       "fieldname":  "certificate_no",
+                       "fieldtype":  "Data",
+                       "label":  "Certificate No."
+                   },
+                   {
+                       "fieldname":  "result",
+                       "fieldtype":  "Select",
+                       "label":  "Result",
+                       "options":  "Pass\nFail\nAdjusted",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "certificate",
+                       "fieldtype":  "Attach",
+                       "label":  "Certificate"
+                   },
+                   {
+                       "fieldname":  "remarks",
+                       "fieldtype":  "Small Text",
+                       "label":  "Remarks"
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-07 12:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Quality",
+    "name":  "Instrument Calibration",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "calibration_date",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  1,
+    "permissions":  [
+                        {
+                            "role":  "System Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  1,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Quality Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  1,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Manufacturing Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  1,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Manufacturing User",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Stock Manager",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        }
+                    ],
+    "autoname":  "CAL-.YYYY.-.#####",
+    "naming_rule":  "Expression (old style)"
+}

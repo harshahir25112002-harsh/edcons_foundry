@@ -1,0 +1,257 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-07 12:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "pattern_details",
+                        "item_code",
+                        "customer",
+                        "column_break_1",
+                        "pattern_material",
+                        "pattern_weight",
+                        "condition",
+                        "section_break_1",
+                        "receiving_date",
+                        "receiving_qty",
+                        "uom",
+                        "column_break_2",
+                        "casting_required",
+                        "castings_made",
+                        "section_break_2",
+                        "return_date",
+                        "return_qty",
+                        "return_uom",
+                        "column_break_3",
+                        "balance_qty",
+                        "challan_no",
+                        "remarks"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "pattern_details",
+                       "fieldtype":  "Data",
+                       "label":  "Details of Pattern",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "bold":  1
+                   },
+                   {
+                       "fieldname":  "item_code",
+                       "fieldtype":  "Link",
+                       "label":  "Item Code",
+                       "options":  "Item",
+                       "in_list_view":  1,
+                       "in_standard_filter":  1
+                   },
+                   {
+                       "fieldname":  "customer",
+                       "fieldtype":  "Link",
+                       "label":  "Customer",
+                       "options":  "Customer",
+                       "in_list_view":  1,
+                       "in_standard_filter":  1
+                   },
+                   {
+                       "fieldname":  "column_break_1",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "pattern_material",
+                       "fieldtype":  "Select",
+                       "label":  "Pattern Material",
+                       "options":  "Wood\nAluminium\nCast Iron\nResin\nSteel"
+                   },
+                   {
+                       "fieldname":  "pattern_weight",
+                       "fieldtype":  "Float",
+                       "label":  "Pattern Weight (kg)"
+                   },
+                   {
+                       "fieldname":  "condition",
+                       "fieldtype":  "Select",
+                       "label":  "Condition",
+                       "options":  "Good\nNeeds Repair\nDamaged\nReturned",
+                       "default":  "Good",
+                       "in_list_view":  1,
+                       "in_standard_filter":  1
+                   },
+                   {
+                       "fieldname":  "section_break_1",
+                       "fieldtype":  "Section Break",
+                       "label":  "Receipt"
+                   },
+                   {
+                       "fieldname":  "receiving_date",
+                       "fieldtype":  "Date",
+                       "label":  "Receiving Date"
+                   },
+                   {
+                       "fieldname":  "receiving_qty",
+                       "fieldtype":  "Float",
+                       "label":  "Receiving Qty",
+                       "default":  "1"
+                   },
+                   {
+                       "fieldname":  "uom",
+                       "fieldtype":  "Link",
+                       "label":  "Unit",
+                       "options":  "UOM"
+                   },
+                   {
+                       "fieldname":  "column_break_2",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "casting_required",
+                       "fieldtype":  "Float",
+                       "label":  "Castings Required"
+                   },
+                   {
+                       "fieldname":  "castings_made",
+                       "fieldtype":  "Float",
+                       "label":  "Castings Made",
+                       "read_only":  1,
+                       "description":  "Updated automatically from Production Reports"
+                   },
+                   {
+                       "fieldname":  "section_break_2",
+                       "fieldtype":  "Section Break",
+                       "label":  "Return"
+                   },
+                   {
+                       "fieldname":  "return_date",
+                       "fieldtype":  "Date",
+                       "label":  "Return Date"
+                   },
+                   {
+                       "fieldname":  "return_qty",
+                       "fieldtype":  "Float",
+                       "label":  "Return Qty"
+                   },
+                   {
+                       "fieldname":  "return_uom",
+                       "fieldtype":  "Link",
+                       "label":  "Return Unit",
+                       "options":  "UOM"
+                   },
+                   {
+                       "fieldname":  "column_break_3",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "balance_qty",
+                       "fieldtype":  "Float",
+                       "label":  "Balance Qty",
+                       "read_only":  1,
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "challan_no",
+                       "fieldtype":  "Data",
+                       "label":  "Challan No"
+                   },
+                   {
+                       "fieldname":  "remarks",
+                       "fieldtype":  "Small Text",
+                       "label":  "Remarks"
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-07 12:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Masters",
+    "name":  "Foundry Pattern",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "modified",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  1,
+    "permissions":  [
+                        {
+                            "role":  "System Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  1,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Manufacturing Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  1,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Manufacturing User",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        },
+                        {
+                            "role":  "Stock User",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        },
+                        {
+                            "role":  "Quality Manager",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        },
+                        {
+                            "role":  "Maintenance User",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        }
+                    ],
+    "autoname":  "PAT-.#####",
+    "naming_rule":  "Expression (old style)",
+    "title_field":  "pattern_details",
+    "search_fields":  "pattern_details,item_code,customer"
+}

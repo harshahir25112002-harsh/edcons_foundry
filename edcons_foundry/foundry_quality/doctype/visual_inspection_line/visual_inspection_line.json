@@ -1,0 +1,141 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-07 12:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "item_code",
+                        "qty_checked",
+                        "heat_code",
+                        "marking",
+                        "shrinkage",
+                        "cold_shut",
+                        "sandfall",
+                        "mismatch",
+                        "core",
+                        "keyhole_sand_free",
+                        "fitment_rocking",
+                        "setting_height_mm",
+                        "weight_kg",
+                        "result",
+                        "remarks"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "item_code",
+                       "fieldtype":  "Link",
+                       "label":  "Item",
+                       "options":  "Item",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "columns":  2
+                   },
+                   {
+                       "fieldname":  "qty_checked",
+                       "fieldtype":  "Int",
+                       "label":  "Qty Checked",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "heat_code",
+                       "fieldtype":  "Data",
+                       "label":  "Heat Code",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "marking",
+                       "fieldtype":  "Select",
+                       "label":  "Marking",
+                       "options":  "OK\nNot OK"
+                   },
+                   {
+                       "fieldname":  "shrinkage",
+                       "fieldtype":  "Select",
+                       "label":  "Shrinkage",
+                       "options":  "OK\nNot OK"
+                   },
+                   {
+                       "fieldname":  "cold_shut",
+                       "fieldtype":  "Select",
+                       "label":  "Cold Shut",
+                       "options":  "OK\nNot OK"
+                   },
+                   {
+                       "fieldname":  "sandfall",
+                       "fieldtype":  "Select",
+                       "label":  "Sandfall",
+                       "options":  "OK\nNot OK"
+                   },
+                   {
+                       "fieldname":  "mismatch",
+                       "fieldtype":  "Select",
+                       "label":  "Mismatch",
+                       "options":  "OK\nNot OK"
+                   },
+                   {
+                       "fieldname":  "core",
+                       "fieldtype":  "Select",
+                       "label":  "Core",
+                       "options":  "OK\nNot OK"
+                   },
+                   {
+                       "fieldname":  "keyhole_sand_free",
+                       "fieldtype":  "Select",
+                       "label":  "Key Hole and Bolt Area Sand Free",
+                       "options":  "OK\nNot OK"
+                   },
+                   {
+                       "fieldname":  "fitment_rocking",
+                       "fieldtype":  "Select",
+                       "label":  "Fitment and Rocking",
+                       "options":  "OK\nNot OK"
+                   },
+                   {
+                       "fieldname":  "setting_height_mm",
+                       "fieldtype":  "Float",
+                       "label":  "Setting Height (mm)"
+                   },
+                   {
+                       "fieldname":  "weight_kg",
+                       "fieldtype":  "Float",
+                       "label":  "Weight (kg)"
+                   },
+                   {
+                       "fieldname":  "result",
+                       "fieldtype":  "Select",
+                       "label":  "Result",
+                       "options":  "OK\nNot OK",
+                       "read_only":  1,
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "remarks",
+                       "fieldtype":  "Data",
+                       "label":  "Remarks"
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-07 12:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Quality",
+    "name":  "Visual Inspection Line",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "modified",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  0,
+    "istable":  1,
+    "editable_grid":  1,
+    "permissions":  [
+
+                    ]
+}

@@ -1,0 +1,170 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-07 12:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "furnace_name",
+                        "furnace_type",
+                        "capacity_kg",
+                        "column_break_1",
+                        "asset",
+                        "meter_multiplier",
+                        "last_lining_heat",
+                        "lining_changed_on",
+                        "enabled"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "furnace_name",
+                       "fieldtype":  "Data",
+                       "label":  "Furnace Name",
+                       "reqd":  1,
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "furnace_type",
+                       "fieldtype":  "Select",
+                       "label":  "Furnace Type",
+                       "options":  "Induction\nCupola",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "in_standard_filter":  1
+                   },
+                   {
+                       "fieldname":  "capacity_kg",
+                       "fieldtype":  "Float",
+                       "label":  "Capacity (kg)",
+                       "reqd":  1,
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "column_break_1",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "asset",
+                       "fieldtype":  "Link",
+                       "label":  "Asset",
+                       "options":  "Asset"
+                   },
+                   {
+                       "fieldname":  "meter_multiplier",
+                       "fieldtype":  "Float",
+                       "label":  "Meter Multiplier",
+                       "default":  "1"
+                   },
+                   {
+                       "fieldname":  "last_lining_heat",
+                       "fieldtype":  "Int",
+                       "label":  "Current Lining Heat No."
+                   },
+                   {
+                       "fieldname":  "lining_changed_on",
+                       "fieldtype":  "Date",
+                       "label":  "Lining Changed On"
+                   },
+                   {
+                       "fieldname":  "enabled",
+                       "fieldtype":  "Check",
+                       "label":  "Enabled",
+                       "default":  "1"
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-07 12:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Masters",
+    "name":  "Foundry Furnace",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "modified",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  1,
+    "permissions":  [
+                        {
+                            "role":  "System Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  1,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Manufacturing Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  1,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Manufacturing User",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        },
+                        {
+                            "role":  "Stock User",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        },
+                        {
+                            "role":  "Quality Manager",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        },
+                        {
+                            "role":  "Maintenance User",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        }
+                    ],
+    "autoname":  "field:furnace_name",
+    "naming_rule":  "By fieldname",
+    "search_fields":  "furnace_type,capacity_kg"
+}

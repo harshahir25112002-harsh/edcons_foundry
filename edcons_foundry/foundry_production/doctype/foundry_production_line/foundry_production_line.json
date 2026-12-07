@@ -1,0 +1,158 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-07 12:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "heat_type",
+                        "heat",
+                        "customer",
+                        "item_code",
+                        "book_weight",
+                        "moulder",
+                        "pattern",
+                        "nos",
+                        "weight",
+                        "uncast_nos",
+                        "uncast_weight",
+                        "rejected_nos",
+                        "rejected_weight",
+                        "defect",
+                        "sales_order",
+                        "remarks"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "heat_type",
+                       "fieldtype":  "Select",
+                       "label":  "Heat Type",
+                       "options":  "Foundry Heat\nCupola Heat",
+                       "reqd":  1,
+                       "default":  "Foundry Heat"
+                   },
+                   {
+                       "fieldname":  "heat",
+                       "fieldtype":  "Dynamic Link",
+                       "label":  "Heat",
+                       "options":  "heat_type",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "columns":  2
+                   },
+                   {
+                       "fieldname":  "customer",
+                       "fieldtype":  "Link",
+                       "label":  "Party",
+                       "options":  "Customer",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "item_code",
+                       "fieldtype":  "Link",
+                       "label":  "Item",
+                       "options":  "Item",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "columns":  3
+                   },
+                   {
+                       "fieldname":  "book_weight",
+                       "fieldtype":  "Float",
+                       "label":  "Book Wt (kg)",
+                       "fetch_from":  "item_code.book_weight",
+                       "fetch_if_empty":  0,
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "moulder",
+                       "fieldtype":  "Link",
+                       "label":  "Moulder",
+                       "options":  "Foundry Moulder",
+                       "reqd":  1,
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "pattern",
+                       "fieldtype":  "Link",
+                       "label":  "Pattern",
+                       "options":  "Foundry Pattern",
+                       "fetch_from":  "item_code.foundry_pattern",
+                       "fetch_if_empty":  0
+                   },
+                   {
+                       "fieldname":  "nos",
+                       "fieldtype":  "Int",
+                       "label":  "Nos",
+                       "reqd":  1,
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "weight",
+                       "fieldtype":  "Float",
+                       "label":  "Weight (kg)",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "uncast_nos",
+                       "fieldtype":  "Int",
+                       "label":  "Uncast Nos"
+                   },
+                   {
+                       "fieldname":  "uncast_weight",
+                       "fieldtype":  "Float",
+                       "label":  "Uncast Weight (kg)"
+                   },
+                   {
+                       "fieldname":  "rejected_nos",
+                       "fieldtype":  "Int",
+                       "label":  "Rejected Nos",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "rejected_weight",
+                       "fieldtype":  "Float",
+                       "label":  "Rejected Weight (kg)"
+                   },
+                   {
+                       "fieldname":  "defect",
+                       "fieldtype":  "Link",
+                       "label":  "Rejection Defect",
+                       "options":  "Casting Defect"
+                   },
+                   {
+                       "fieldname":  "sales_order",
+                       "fieldtype":  "Link",
+                       "label":  "Sales Order",
+                       "options":  "Sales Order"
+                   },
+                   {
+                       "fieldname":  "remarks",
+                       "fieldtype":  "Data",
+                       "label":  "Remarks"
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-07 12:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Production",
+    "name":  "Foundry Production Line",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "modified",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  0,
+    "istable":  1,
+    "editable_grid":  1,
+    "permissions":  [
+
+                    ]
+}

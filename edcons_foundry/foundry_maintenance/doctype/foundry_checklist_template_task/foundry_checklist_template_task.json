@@ -1,0 +1,60 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-07 12:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "task",
+                        "frequency",
+                        "times_per_day"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "task",
+                       "fieldtype":  "Data",
+                       "label":  "Task",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "columns":  5
+                   },
+                   {
+                       "fieldname":  "frequency",
+                       "fieldtype":  "Select",
+                       "label":  "Frequency",
+                       "options":  "1/Day\n2/Day\n3/Day\nDaily\nWeekly\nBi-Weekly\nMonthly\nIn Two Months\nQuarterly\nHalf Yearly\nYearly",
+                       "in_list_view":  1,
+                       "columns":  2
+                   },
+                   {
+                       "fieldname":  "times_per_day",
+                       "fieldtype":  "Int",
+                       "label":  "Times per Day",
+                       "in_list_view":  1,
+                       "default":  "1"
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-07 12:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Maintenance",
+    "name":  "Foundry Checklist Template Task",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "modified",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  0,
+    "istable":  1,
+    "editable_grid":  1,
+    "permissions":  [
+
+                    ]
+}

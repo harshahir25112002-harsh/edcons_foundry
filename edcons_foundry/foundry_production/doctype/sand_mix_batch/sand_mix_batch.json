@@ -1,0 +1,160 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-07 12:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "batch_no",
+                        "time",
+                        "mould_type",
+                        "bentonite",
+                        "coal_dust",
+                        "new_sand",
+                        "used_sand",
+                        "dry_mixing_sec",
+                        "wet_mixing_sec",
+                        "water_addition_sec",
+                        "sample_sand_gm",
+                        "moisture",
+                        "compactability",
+                        "gcs",
+                        "permeability",
+                        "mould_hardness",
+                        "status",
+                        "deviations",
+                        "remarks"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "batch_no",
+                       "fieldtype":  "Data",
+                       "label":  "Batch No.",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "time",
+                       "fieldtype":  "Time",
+                       "label":  "Time",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "mould_type",
+                       "fieldtype":  "Select",
+                       "label":  "Hand / FM",
+                       "options":  "FM\nHand",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "bentonite",
+                       "fieldtype":  "Float",
+                       "label":  "Bentonite (kg)"
+                   },
+                   {
+                       "fieldname":  "coal_dust",
+                       "fieldtype":  "Float",
+                       "label":  "Coal Dust (kg)"
+                   },
+                   {
+                       "fieldname":  "new_sand",
+                       "fieldtype":  "Float",
+                       "label":  "New Sand (kg)"
+                   },
+                   {
+                       "fieldname":  "used_sand",
+                       "fieldtype":  "Float",
+                       "label":  "Used Sand (kg)"
+                   },
+                   {
+                       "fieldname":  "dry_mixing_sec",
+                       "fieldtype":  "Float",
+                       "label":  "Dry Mixing (s)"
+                   },
+                   {
+                       "fieldname":  "wet_mixing_sec",
+                       "fieldtype":  "Float",
+                       "label":  "Wet Mixing (s)"
+                   },
+                   {
+                       "fieldname":  "water_addition_sec",
+                       "fieldtype":  "Float",
+                       "label":  "Water Addition (s)"
+                   },
+                   {
+                       "fieldname":  "sample_sand_gm",
+                       "fieldtype":  "Float",
+                       "label":  "Sample Sand (gm)"
+                   },
+                   {
+                       "fieldname":  "moisture",
+                       "fieldtype":  "Float",
+                       "label":  "Moisture %",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "compactability",
+                       "fieldtype":  "Float",
+                       "label":  "Compactability",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "gcs",
+                       "fieldtype":  "Float",
+                       "label":  "GCS (g/cm²)",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "permeability",
+                       "fieldtype":  "Float",
+                       "label":  "Permeability",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "mould_hardness",
+                       "fieldtype":  "Float",
+                       "label":  "Mould Hardness"
+                   },
+                   {
+                       "fieldname":  "status",
+                       "fieldtype":  "Select",
+                       "label":  "Status",
+                       "options":  "\nOK\nOut of Spec",
+                       "read_only":  1,
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "deviations",
+                       "fieldtype":  "Data",
+                       "label":  "Deviations",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "remarks",
+                       "fieldtype":  "Data",
+                       "label":  "Remarks"
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-07 12:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Production",
+    "name":  "Sand Mix Batch",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "modified",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  0,
+    "istable":  1,
+    "editable_grid":  1,
+    "permissions":  [
+
+                    ]
+}

@@ -1,0 +1,175 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-07 12:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "customer",
+                        "item_code",
+                        "moulder",
+                        "heat",
+                        "pending_old",
+                        "day_cast",
+                        "night_cast",
+                        "total_cast",
+                        "received_qty",
+                        "pending_cf",
+                        "rej_pouring",
+                        "rej_shot_blast",
+                        "total_rejected",
+                        "good_transferred",
+                        "defect",
+                        "finish_qty",
+                        "pending_finish",
+                        "weight_required",
+                        "weight_found",
+                        "remarks"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "customer",
+                       "fieldtype":  "Link",
+                       "label":  "Customer",
+                       "options":  "Customer"
+                   },
+                   {
+                       "fieldname":  "item_code",
+                       "fieldtype":  "Link",
+                       "label":  "Item",
+                       "options":  "Item",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "columns":  2
+                   },
+                   {
+                       "fieldname":  "moulder",
+                       "fieldtype":  "Link",
+                       "label":  "Moulder",
+                       "options":  "Foundry Moulder",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "heat",
+                       "fieldtype":  "Link",
+                       "label":  "Heat",
+                       "options":  "Foundry Heat"
+                   },
+                   {
+                       "fieldname":  "pending_old",
+                       "fieldtype":  "Int",
+                       "label":  "Pending Old (A)"
+                   },
+                   {
+                       "fieldname":  "day_cast",
+                       "fieldtype":  "Int",
+                       "label":  "Day (B)"
+                   },
+                   {
+                       "fieldname":  "night_cast",
+                       "fieldtype":  "Int",
+                       "label":  "Night (C)"
+                   },
+                   {
+                       "fieldname":  "total_cast",
+                       "fieldtype":  "Int",
+                       "label":  "Total (D=A+B+C)",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "received_qty",
+                       "fieldtype":  "Int",
+                       "label":  "Recd Qty (E)",
+                       "reqd":  1,
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "pending_cf",
+                       "fieldtype":  "Int",
+                       "label":  "Pending C/F (F=D-E)",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "rej_pouring",
+                       "fieldtype":  "Int",
+                       "label":  "Rej Pouring (G)",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "rej_shot_blast",
+                       "fieldtype":  "Int",
+                       "label":  "Rej Shot Blast (H)",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "total_rejected",
+                       "fieldtype":  "Int",
+                       "label":  "Total Rej (I=G+H)",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "good_transferred",
+                       "fieldtype":  "Int",
+                       "label":  "Good Cast Trfd (J=E-I)",
+                       "read_only":  1,
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "defect",
+                       "fieldtype":  "Link",
+                       "label":  "Main Defect",
+                       "options":  "Casting Defect",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "finish_qty",
+                       "fieldtype":  "Int",
+                       "label":  "Finish Qty"
+                   },
+                   {
+                       "fieldname":  "pending_finish",
+                       "fieldtype":  "Int",
+                       "label":  "Pending"
+                   },
+                   {
+                       "fieldname":  "weight_required",
+                       "fieldtype":  "Float",
+                       "label":  "Weight Req. (kg)",
+                       "fetch_from":  "item_code.book_weight",
+                       "fetch_if_empty":  0
+                   },
+                   {
+                       "fieldname":  "weight_found",
+                       "fieldtype":  "Float",
+                       "label":  "Weight Found (kg)"
+                   },
+                   {
+                       "fieldname":  "remarks",
+                       "fieldtype":  "Data",
+                       "label":  "Remarks"
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-07 12:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Quality",
+    "name":  "First Line Inspection Item",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "modified",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  0,
+    "istable":  1,
+    "editable_grid":  1,
+    "permissions":  [
+
+                    ]
+}

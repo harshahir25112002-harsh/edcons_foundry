@@ -1,0 +1,63 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-07 12:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "time",
+                        "top",
+                        "bottom",
+                        "remarks"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "time",
+                       "fieldtype":  "Time",
+                       "label":  "Time",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "top",
+                       "fieldtype":  "Int",
+                       "label":  "Top",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "bottom",
+                       "fieldtype":  "Int",
+                       "label":  "Bottom",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "remarks",
+                       "fieldtype":  "Data",
+                       "label":  "Remarks",
+                       "in_list_view":  1,
+                       "columns":  4
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-07 12:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Production",
+    "name":  "Moulding Checklist Line",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "modified",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  0,
+    "istable":  1,
+    "editable_grid":  1,
+    "permissions":  [
+
+                    ]
+}

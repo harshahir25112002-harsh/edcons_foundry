@@ -1,0 +1,192 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-07 12:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "machine",
+                        "pm_plan",
+                        "due_date",
+                        "frequency",
+                        "column_break_1",
+                        "status",
+                        "completed_on",
+                        "done_by",
+                        "checked_by",
+                        "section_break_1",
+                        "tasks",
+                        "remarks",
+                        "amended_from"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "machine",
+                       "fieldtype":  "Link",
+                       "label":  "Machine",
+                       "options":  "Asset",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "in_standard_filter":  1
+                   },
+                   {
+                       "fieldname":  "pm_plan",
+                       "fieldtype":  "Link",
+                       "label":  "PM Plan",
+                       "options":  "PM Plan",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "due_date",
+                       "fieldtype":  "Date",
+                       "label":  "Due Date",
+                       "reqd":  1,
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "frequency",
+                       "fieldtype":  "Data",
+                       "label":  "Schedule",
+                       "read_only":  1,
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "column_break_1",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "status",
+                       "fieldtype":  "Select",
+                       "label":  "Status",
+                       "options":  "Open\nOverdue\nDone\nSkipped",
+                       "read_only":  1,
+                       "in_list_view":  1,
+                       "in_standard_filter":  1,
+                       "allow_on_submit":  1,
+                       "no_copy":  1,
+                       "default":  "Open"
+                   },
+                   {
+                       "fieldname":  "completed_on",
+                       "fieldtype":  "Date",
+                       "label":  "Completed On"
+                   },
+                   {
+                       "fieldname":  "done_by",
+                       "fieldtype":  "Link",
+                       "label":  "Done By",
+                       "options":  "Employee"
+                   },
+                   {
+                       "fieldname":  "checked_by",
+                       "fieldtype":  "Link",
+                       "label":  "Checked By",
+                       "options":  "User"
+                   },
+                   {
+                       "fieldname":  "section_break_1",
+                       "fieldtype":  "Section Break",
+                       "label":  "Tasks"
+                   },
+                   {
+                       "fieldname":  "tasks",
+                       "fieldtype":  "Table",
+                       "label":  "Tasks",
+                       "options":  "PM Job Task",
+                       "reqd":  1
+                   },
+                   {
+                       "fieldname":  "remarks",
+                       "fieldtype":  "Small Text",
+                       "label":  "Remarks"
+                   },
+                   {
+                       "fieldname":  "amended_from",
+                       "fieldtype":  "Link",
+                       "label":  "Amended From",
+                       "options":  "PM Job",
+                       "read_only":  1,
+                       "no_copy":  1,
+                       "print_hide":  1,
+                       "search_index":  1
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-07 12:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Maintenance",
+    "name":  "PM Job",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "due_date",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  1,
+    "permissions":  [
+                        {
+                            "role":  "System Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  1,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1,
+                            "submit":  1,
+                            "cancel":  1,
+                            "amend":  1
+                        },
+                        {
+                            "role":  "Maintenance Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  1,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1,
+                            "submit":  1,
+                            "cancel":  1,
+                            "amend":  1
+                        },
+                        {
+                            "role":  "Maintenance User",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1,
+                            "submit":  1
+                        },
+                        {
+                            "role":  "Manufacturing Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        }
+                    ],
+    "is_submittable":  1,
+    "autoname":  "PMJ-.YYYY.-.#####",
+    "naming_rule":  "Expression (old style)"
+}

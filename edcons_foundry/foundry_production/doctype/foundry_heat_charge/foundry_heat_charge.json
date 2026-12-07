@@ -1,0 +1,84 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-07 12:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "item_code",
+                        "category",
+                        "qty_kg",
+                        "warehouse",
+                        "rate",
+                        "amount"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "item_code",
+                       "fieldtype":  "Link",
+                       "label":  "Item",
+                       "options":  "Item",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "columns":  3
+                   },
+                   {
+                       "fieldname":  "category",
+                       "fieldtype":  "Select",
+                       "label":  "Type",
+                       "options":  "Metallic\nAddition",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "default":  "Metallic"
+                   },
+                   {
+                       "fieldname":  "qty_kg",
+                       "fieldtype":  "Float",
+                       "label":  "Qty (kg)",
+                       "reqd":  1,
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "warehouse",
+                       "fieldtype":  "Link",
+                       "label":  "Source Warehouse",
+                       "options":  "Warehouse"
+                   },
+                   {
+                       "fieldname":  "rate",
+                       "fieldtype":  "Currency",
+                       "label":  "Rate",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "amount",
+                       "fieldtype":  "Currency",
+                       "label":  "Amount",
+                       "read_only":  1,
+                       "in_list_view":  1
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-07 12:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Production",
+    "name":  "Foundry Heat Charge",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "modified",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  0,
+    "istable":  1,
+    "editable_grid":  1,
+    "permissions":  [
+
+                    ]
+}

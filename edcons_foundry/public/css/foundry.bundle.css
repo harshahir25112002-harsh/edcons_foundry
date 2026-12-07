@@ -1,0 +1,59 @@
+/* EDCONS Foundry: small, global touches on standard Desk screens (loaded on every page via app_include_css) */
+
+/* Heat stage pills in list views and forms */
+.indicator-pill.fstage-charging { background: #fff1e8; color: #c2410c; }
+.indicator-pill.fstage-tapped { background: #fff4e0; color: #b45309; }
+.indicator-pill.fstage-poured { background: #e8f2ff; color: #1d4ed8; }
+.indicator-pill.fstage-blasted { background: #eef0f3; color: #4b5563; }
+.indicator-pill.fstage-inspected { background: #f2ecff; color: #6d28d9; }
+.indicator-pill.fstage-fg { background: #e7f8f0; color: #047857; }
+.indicator-pill.fstage-dispatched { background: #e2f3ee; color: #065f46; }
+
+/* Live result strip on foundry forms (yield, rejection, cost ...) */
+.foundry-strip {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	gap: 8px;
+	margin: 4px 0 14px;
+}
+.foundry-strip > div {
+	border: 1px solid var(--border-color);
+	border-radius: 10px;
+	padding: 8px 12px;
+	background: var(--fg-color);
+}
+.foundry-strip small {
+	display: block;
+	color: var(--text-muted);
+	font-size: 11.5px;
+}
+.foundry-strip b {
+	font-size: 18px;
+	font-variant-numeric: tabular-nums;
+}
+.foundry-strip .bad b { color: var(--red-600, #dc2626); }
+.foundry-strip .good b { color: var(--green-600, #059669); }
+
+/* Stage tracker on the Foundry Heat form */
+.foundry-track {
+	display: flex;
+	gap: 4px;
+	margin: 6px 0 12px;
+	flex-wrap: wrap;
+}
+.foundry-track span {
+	flex: 1 1 90px;
+	text-align: center;
+	font-size: 11.5px;
+	font-weight: 600;
+	padding: 5px 4px;
+	border-radius: 6px;
+	background: var(--gray-100, #f3f4f6);
+	color: var(--text-muted);
+	white-space: nowrap;
+}
+.foundry-track span.done { background: #d1fae5; color: #065f46; }
+.foundry-track span.cur { background: #ff6a2b; color: #fff; }
+
+/* Out-of-spec cells in sand and inspection grids */
+.foundry-bad { color: var(--red-600, #dc2626) !important; font-weight: 600; }

@@ -1,0 +1,96 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-07 12:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "charge_no",
+                        "pig",
+                        "ci_return",
+                        "ci_scrap",
+                        "new_scrap",
+                        "burnt",
+                        "hard_coke",
+                        "lime_stone",
+                        "remarks"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "charge_no",
+                       "fieldtype":  "Int",
+                       "label":  "Charge No.",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "pig",
+                       "fieldtype":  "Float",
+                       "label":  "Pig (kg)",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "ci_return",
+                       "fieldtype":  "Float",
+                       "label":  "CI Return (kg)",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "ci_scrap",
+                       "fieldtype":  "Float",
+                       "label":  "CI Scrap (kg)",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "new_scrap",
+                       "fieldtype":  "Float",
+                       "label":  "New (kg)",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "burnt",
+                       "fieldtype":  "Float",
+                       "label":  "Burnt (kg)",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "hard_coke",
+                       "fieldtype":  "Float",
+                       "label":  "Hard Coke (kg)",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "lime_stone",
+                       "fieldtype":  "Float",
+                       "label":  "Lime Stone (kg)",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "remarks",
+                       "fieldtype":  "Data",
+                       "label":  "Remarks"
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-07 12:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Production",
+    "name":  "Cupola Charge",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "modified",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  0,
+    "istable":  1,
+    "editable_grid":  1,
+    "permissions":  [
+
+                    ]
+}
