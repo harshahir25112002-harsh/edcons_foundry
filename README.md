@@ -30,6 +30,43 @@ ERPNext must be installed first. When it is installed and the setup wizard has b
 
 If the company did not exist yet at install time, open **Foundry Settings → Create Missing Masters**. That runs the same setup again, and it is safe to repeat.
 
+## Demo data (test site only)
+
+```bash
+bench --site demo.local execute edcons_foundry.demo.make_demo_data
+```
+
+You can also use **Foundry Settings → Setup → Load Demo Data**, which runs in the background.
+
+The demo creates about 9 working days of history. It enters and submits each document as a user would, so every automation really runs. It creates:
+
+- **Masters:** demo items (raw materials and 5 castings), 3 customers, a supplier, moulders, patterns and machines
+- **Opening stock**
+- **Buying:** Purchase Order → Purchase Receipt for pig iron, and a Material Request
+- **Sales:** Sales Orders
+- **Each day:**
+  - 2 induction heats
+  - sand mix log
+  - production report
+  - shot blast
+  - first line inspection
+  - finishing
+  - spectro
+  - meter reading
+- **Dispatch:** two dispatches with a Load Test Certificate, Delivery Note and Sales Invoice
+- **One-off records:**
+  - a cupola heat
+  - moulding, hand moulding, labour, pouring, weight, grinding and visual records
+  - tensile, microstructure, sand test, pattern inspection and calibration
+  - PM plans and jobs
+  - a breakdown with spares
+  - daily checklist
+  - weekly maintenance book
+  - shot blast wear log
+- **Today:** one heat is still being charged (draft), so the Command Centre shows work in progress.
+
+The script prints OK or FAIL for each step; a failed step does not stop the rest. It will not run twice unless you pass `force=1`. Do not load it on the live company site.
+
 ## Flow and what happens automatically
 
 | You submit | The system does |

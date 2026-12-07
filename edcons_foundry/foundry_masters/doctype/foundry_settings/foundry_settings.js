@@ -10,6 +10,17 @@ frappe.ui.form.on("Foundry Settings", {
 			});
 		});
 		frm.add_custom_button(__("Command Centre"), () => frappe.set_route("foundry-command-centre"));
+		if (frappe.user.has_role("System Manager")) {
+			frm.add_custom_button(
+				__("Load Demo Data"),
+				() =>
+					frappe.confirm(
+						__("Create about 9 days of sample heats, production, inspections, dispatches and maintenance? Use this on a test site only."),
+						() => frappe.call("edcons_foundry.demo.enqueue_demo").then((r) => frappe.msgprint(r.message))
+					),
+				__("Setup")
+			);
+		}
 		frm.set_intro(
 			__("Warehouses, return-metal items, grades, sand specs, defects and PM templates are created automatically. Change anything here; setup never overwrites your values.")
 		);
