@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EDCONS Foundry – Simple Guide: Purchase to Sales</title>
+<style>
+@page { size: A4; margin: 14mm 13mm 16mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.4pt; line-height: 1.5; color: #1f2933; margin: 0; }
+h1 { font-size: 26pt; margin: 0 0 6px; color: #12355b; }
+h2 { font-size: 16pt; color: #12355b; margin: 0 0 8px; border-bottom: 2px solid #12355b; padding-bottom: 4px; }
+h3 { font-size: 12pt; margin: 14px 0 6px; color: #12355b; }
+p { margin: 5px 0; }
+.chap { page-break-before: always; }
+.cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; }
+.cover .sub { font-size: 14pt; color: #52606d; margin-bottom: 22px; }
+.cover .box { border: 2px solid #12355b; border-radius: 8px; padding: 14px 18px; max-width: 150mm; }
+.lead { font-size: 11pt; color: #323f4b; }
+.mut { color: #616e7c; font-size: 9.4pt; }
+table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; page-break-inside: auto; }
+tr { page-break-inside: avoid; }
+th, td { border: 1px solid #cbd2d9; padding: 4px 6px; vertical-align: top; text-align: left; }
+th { background: #e4ecf5; color: #12355b; font-size: 9.6pt; }
+td.n { width: 22px; font-weight: 700; color: #12355b; text-align: center; }
+.flow { display: flex; flex-wrap: wrap; gap: 6px 4px; align-items: center; margin: 10px 0; }
+.flow span.b { border: 1.5px solid #12355b; border-radius: 6px; padding: 5px 8px; background: #f0f5fa; font-weight: 600; font-size: 9.6pt; }
+.flow span.b.buy { background: #fff4e5; border-color: #b45309; }
+.flow span.b.sell { background: #e8f7ee; border-color: #047857; }
+.flow span.a { color: #12355b; font-weight: 700; }
+.step { border: 1px solid #cbd2d9; border-left: 5px solid #12355b; border-radius: 6px; padding: 8px 11px; margin: 10px 0; page-break-inside: avoid; }
+.step.buy { border-left-color: #b45309; }
+.step.sell { border-left-color: #047857; }
+.step h3 { margin: 0 0 4px; }
+.step .tag { display: inline-block; font-size: 8.6pt; background: #e4ecf5; color: #12355b; border-radius: 10px; padding: 1px 8px; margin-right: 4px; }
+.step dl { display: grid; grid-template-columns: 30mm 1fr; gap: 2px 8px; margin: 4px 0 0; }
+.step dt { font-weight: 700; color: #3e4c59; }
+.step dd { margin: 0; }
+.auto { background: #e8f7ee; border-radius: 4px; padding: 4px 7px; margin-top: 5px; }
+.auto b:first-child { color: #047857; }
+.tip { background: #fff8e1; border: 1px solid #f0c36d; border-radius: 6px; padding: 7px 10px; margin: 8px 0; }
+.ok { width: 22px; }
+code { background: #eef2f6; padding: 0 3px; border-radius: 3px; font-size: 9.4pt; }
+.calc { font-family: Consolas, monospace; background: #f4f6f8; border: 1px solid #d9e2ec; padding: 6px 8px; border-radius: 4px; white-space: pre-wrap; font-size: 9.4pt; margin: 4px 0; }
+.toc div { padding: 2px 0; border-bottom: 1px dotted #cbd2d9; }
+.toc b { display: inline-block; width: 26px; color: #12355b; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+</style>
+</head>
+<body>
+
+<!-- ======================= COVER -->
+<section class="cover">
+ <h1>EDCONS Foundry on ERPNext</h1>
+ <div class="sub">Simple guide: from buying raw material to selling castings, step by step</div>
+ <div class="box">
+  <p><b>Who this is for:</b> anyone who will enter data: store, purchase, sand plant, melting, production, quality, dispatch and accounts staff, and anyone who is testing the system.</p>
+  <p><b>What you will learn:</b></p>
+  <p>1. What each screen (doctype) is for, in plain words.<br>
+     2. The exact order to enter documents, from buying pig iron to getting paid by the customer.<br>
+     3. What to type, with one full worked example, and what the system does for you automatically.</p>
+  <p class="mut">ERPNext calls each type of form a <b>doctype</b>. Here we just say "screen". Any number shown as an example comes from the demo data. Your real numbers will be different.</p>
+ </div>
+</section>
+
+<!-- ======================= CONTENTS -->
+<section class="chap">
+ <h2>Contents</h2>
+ <div class="toc">
+  <div><b>1</b>The big picture: the whole flow on one page</div>
+  <div><b>2</b>Where the stock is (the six stores)</div>
+  <div><b>3</b>Before the first day: one-time setup</div>
+  <div><b>4</b>Buying raw material: Steps 1 to 5</div>
+  <div><b>5</b>Taking the customer's order: Step 6</div>
+  <div><b>6</b>Making the castings: Steps 7 to 15</div>
+  <div><b>7</b>Selling and getting paid: Steps 16 to 19</div>
+  <div><b>8</b>Every screen in the app: what it is, and when to fill it</div>
+  <div><b>9</b>Reports: what each one tells you</div>
+  <div><b>10</b>Who enters what, every day</div>
+  <div><b>11</b>Mistakes and common error messages</div>
+  <div><b>12</b>Test checklist (tick as you go)</div>
+ </div>
+ <div class="tip" style="margin-top:16px"><b>How to open any screen:</b> click the <b>EDCONS Foundry</b> icon on the desktop. The <b>Foundry</b> page opens with every screen and report on it. You can also type the screen name in the search bar at the top and press Enter.</div>
+ <div class="tip"><b>Three words you will see everywhere:</b><br>
+  <b>Save</b>: keeps a draft. Nothing happens to stock or accounts yet, and you can still change it.<br>
+  <b>Submit</b>: makes it final. Stock moves and accounts are posted, and you can no longer edit it.<br>
+  <b>Cancel / Amend</b>: the way to correct a submitted document (see chapter 11).</div>
+</section>
+
+<!-- ======================= 1 BIG PICTURE -->
+<section class="chap">
+ <h2>1. The big picture</h2>
+ <p class="lead">A foundry buys metal, melts it, pours it into sand moulds, cleans the castings, checks them, and sells the good ones. The system follows the metal at every step.</p>
+
+ <h3>The whole flow</h3>
+ <div class="flow">
+  <span class="b buy">1 Material Request</span><span class="a">→</span>
+  <span class="b buy">2 Purchase Order</span><span class="a">→</span>
+  <span class="b buy">3 Purchase Receipt</span><span class="a">→</span>
+  <span class="b buy">4 Purchase Invoice</span><span class="a">→</span>
+  <span class="b buy">5 Pay supplier</span>
+ </div>
+ <div class="flow">
+  <span class="b sell">6 Sales Order</span><span class="a">(the customer's order, taken any time)</span>
+ </div>
+ <div class="flow">
+  <span class="b">7 Sand Mix</span><span class="a">→</span>
+  <span class="b">8 Moulding</span><span class="a">→</span>
+  <span class="b">9 Foundry Heat (melt)</span><span class="a">→</span>
+  <span class="b">10 Spectro</span><span class="a">→</span>
+  <span class="b">11 Production Report (pour + knock out)</span><span class="a">→</span>
+  <span class="b">12 Shot Blast</span><span class="a">→</span>
+  <span class="b">13 First Line Inspection</span><span class="a">→</span>
+  <span class="b">14 Grinding</span><span class="a">→</span>
+  <span class="b">15 Finishing Inspection</span>
+ </div>
+ <div class="flow">
+  <span class="b sell">16 Load Test</span><span class="a">→</span>
+  <span class="b sell">17 Delivery Note</span><span class="a">→</span>
+  <span class="b sell">18 Sales Invoice</span><span class="a">→</span>
+  <span class="b sell">19 Receive payment</span>
+ </div>
+ <p class="mut">Orange = buying (standard ERPNext). Blue = making the castings (the foundry app). Green = selling (standard ERPNext plus the load test).</p>
+
+ <h3>The life of one heat in plain words</h3>
+ <table>
+  <tr><th>Stage</th><th>What happened</th><th>Which screen moves it there</th></tr>
+  <tr><td>Charging</td><td>Metal is being loaded into the furnace</td><td>Foundry Heat (saved, not yet submitted)</td></tr>
+  <tr><td>Tapped</td><td>Molten metal has been taken out of the furnace</td><td>Foundry Heat (submitted)</td></tr>
+  <tr><td>Poured</td><td>Metal poured into moulds and castings knocked out</td><td>Foundry Production Report</td></tr>
+  <tr><td>Shot Blasted</td><td>Castings cleaned of sand</td><td>Shot Blast Log</td></tr>
+  <tr><td>Inspected</td><td>Castings checked; bad ones rejected</td><td>First Line Inspection</td></tr>
+  <tr><td>In Finished Goods</td><td>Ground, painted, checked; ready to sell</td><td>Finishing Inspection</td></tr>
+  <tr><td>Dispatched</td><td>Sent to the customer</td><td>Delivery Note</td></tr>
+ </table>
+ <p>You can see every heat on the <b>Foundry Command Centre</b> page. On any heat, click <b>Heat Journey</b> to see its full history.</p>
+</section>
+
+<!-- ======================= 2 STORES -->
+<section class="chap">
+ <h2>2. Where the stock is (the six stores)</h2>
+ <p class="lead">Think of these as six rooms. Each document moves stock from one room to another. These moves happen automatically; you never make a Stock Entry by hand for normal work.</p>
+ <table>
+  <tr><th>Store (warehouse)</th><th>What is kept there</th><th>Comes in by</th><th>Goes out by</th></tr>
+  <tr><td><b>Raw Material Store</b></td><td>Pig iron, scrap, ferro-alloys, sand, bentonite, coal dust</td><td>Purchase Receipt</td><td>Foundry Heat (charge), Sand Mix Batch Log</td></tr>
+  <tr><td><b>Consumable and Spares Store</b></td><td>Bearings, belts, grinding wheels and other spares</td><td>Purchase Receipt</td><td>Breakdown Log, Stock Entry</td></tr>
+  <tr><td><b>Foundry Return Yard</b></td><td>Return metal: runners, risers, rejected castings (DI / CI / MS RETURN)</td><td>Production Report, rejections</td><td>Foundry Heat (re-melted)</td></tr>
+  <tr><td><b>WIP - Cast Rough</b></td><td>Castings just knocked out of the mould</td><td>Production Report</td><td>First Line Inspection</td></tr>
+  <tr><td><b>WIP - Unfinished</b></td><td>Good castings waiting for grinding and painting</td><td>First Line Inspection</td><td>Finishing Inspection</td></tr>
+  <tr><td><b>Finished Goods Store</b></td><td>Castings ready to sell</td><td>Finishing Inspection</td><td>Delivery Note</td></tr>
+ </table>
+ <p>To see how much is in any store: open the <b>Stock Balance</b> report and choose the warehouse.</p>
+</section>
+
+<!-- ======================= 3 SETUP -->
+<section class="chap">
+ <h2>3. Before the first day: one-time setup</h2>
+ <p class="lead">You fill these once, and again only when something new comes in (a new item, customer, pattern or worker). Most of it is already filled when the app is installed.</p>
+ <table>
+  <tr><th>Screen</th><th>What it is</th><th>Example</th></tr>
+  <tr><td><b>Company</b>, Fiscal Year, Accounts</td><td>Basic ERPNext setup (setup wizard). Must be finished first.</td><td>EDCONS (MKS) Castings</td></tr>
+  <tr><td><b>Foundry Settings</b></td><td>The control panel: which stores to use, which items are return metal, and limits such as melting loss and the power target.</td><td>Melting Loss 5 %, power target 620 kWh per tonne. <i>Filled at install.</i></td></tr>
+  <tr><td><b>Item</b></td><td>Everything you buy or sell. For a casting, tick <b>Is Casting</b> and give its <b>Book Weight</b> (the weight one piece should be).</td><td>TEST-MHC-500, a 500×500 DI manhole cover, 60 kg. PIG IRON, in kg.</td></tr>
+  <tr><td><b>Supplier</b></td><td>Who you buy from.</td><td>Demo Kolkata Pig Iron Co</td></tr>
+  <tr><td><b>Customer</b></td><td>Who you sell to.</td><td>Demo SIP Infra Projects</td></tr>
+  <tr><td><b>Metal Grade</b></td><td>The allowed chemistry and strength for each metal grade. The system checks heats and lab tests against it.</td><td>GJS-500-7: C 3.40–3.80 %, Mg 0.030–0.060 %</td></tr>
+  <tr><td><b>Foundry Furnace</b></td><td>Each furnace and its size.</td><td>IF-1000 (1000 kg), IF-400, Cupola</td></tr>
+  <tr><td><b>Foundry Moulder</b></td><td>A moulder or contractor group, with their pay rate. Rejections and pay are counted per moulder.</td><td>Group A, ₹6.50 per kg</td></tr>
+  <tr><td><b>Foundry Pattern</b></td><td>The pattern register: whose pattern it is, its condition, and how many castings have been made from it (counted for you).</td><td>Pattern for TEST-MHC-500, customer SIP, 100 castings required</td></tr>
+  <tr><td><b>Casting Defect</b></td><td>The list of rejection reasons.</td><td>Blow Hole, Cold Shut, Sand Inclusion… (25 loaded)</td></tr>
+  <tr><td><b>Sand Specification</b></td><td>The allowed range for each sand property.</td><td>Moisture 2.8–3.6 %</td></tr>
+  <tr><td><b>Inoculation Chart</b></td><td>How much inoculant to add for a given weight of metal in the ladle.</td><td>100 kg metal → 0.300 kg inoculant</td></tr>
+  <tr><td><b>Asset</b> + <b>Foundry Checklist Template</b></td><td>Each machine, and its list of maintenance tasks.</td><td>VME Mixer: clean weekly, change oil yearly</td></tr>
+  <tr><td><b>Foundry Activity</b></td><td>Names of jobs used in labour and grinding records.</td><td>Pouring, Knockout, Grinding</td></tr>
+ </table>
+
+ <div class="step">
+  <h3>Setup example A: a new casting item</h3>
+  <dl>
+   <dt>Open</dt><dd>Item → New</dd>
+   <dt>Type</dt><dd>Item Code <b>TEST-MHC-500</b> · Item Name "500x500 DI D-400 Manhole Cover" · Item Group <b>Manhole Covers and Frames</b> · Default UOM <b>Nos</b> · Maintain Stock ✓<br>
+   Foundry section: Is Casting ✓ · Casting Material <b>DI</b> · Metal Grade <b>GJS-500-7</b> · Load Class <b>D400</b> · Book Weight <b>60</b></dd>
+   <dt>Leave empty</dt><dd>HSN/SAC: the system fills <b>73251000</b> for you</dd>
+   <dt>Then</dt><dd>Save</dd>
+  </dl>
+ </div>
+ <div class="step">
+  <h3>Setup example B: a pattern for that casting</h3>
+  <dl>
+   <dt>Open</dt><dd>Foundry Pattern → New</dd>
+   <dt>Type</dt><dd>Item TEST-MHC-500 · Customer Demo SIP Infra Projects · Pattern Material Aluminium · Condition Good · Casting Required 100</dd>
+   <dt>Then</dt><dd>Save. "Castings Made" goes up by itself each time you record production.</dd>
+  </dl>
+ </div>
+</section>
+
+<!-- ======================= 4 BUYING -->
+<section class="chap">
+ <h2>4. Buying raw material (Steps 1 to 5)</h2>
+ <p class="lead">Example for the whole chapter: we buy <b>1,000 kg of pig iron at ₹48 per kg = ₹48,000</b> from Demo Kolkata Pig Iron Co. Each step is made <b>from the one before it</b> with the <b>Create</b> button, so you do not type everything again.</p>
+
+ <div class="step buy">
+  <h3>Step 1 · Material Request <span class="tag">Store keeper</span><span class="tag">standard ERPNext</span></h3>
+  <dl>
+   <dt>What it is</dt><dd>An internal note: "we need this material". No money is spent yet.</dd>
+   <dt>When</dt><dd>When stock is getting low, or the melting plan needs more.</dd>
+   <dt>Open</dt><dd>Material Request → New</dd>
+   <dt>Type</dt><dd>Purpose = <b>Purchase</b> · Required By = date needed<br>Item row: <b>PIG IRON</b> · Qty <b>1000</b> · Warehouse <b>Raw Material Store</b></dd>
+   <dt>Then</dt><dd>Save, then Submit</dd>
+  </dl>
+ </div>
+
+ <div class="step buy">
+  <h3>Step 2 · Purchase Order <span class="tag">Purchase officer</span><span class="tag">standard ERPNext</span></h3>
+  <dl>
+   <dt>What it is</dt><dd>The order you send to the supplier, with the agreed price.</dd>
+   <dt>Open</dt><dd>Open the Material Request → <b>Create → Purchase Order</b></dd>
+   <dt>Type</dt><dd>Supplier <b>Demo Kolkata Pig Iron Co</b> · Rate <b>48</b> on the PIG IRON row · Taxes, if GST applies</dd>
+   <dt>Then</dt><dd>Submit. Print it or email it to the supplier.</dd>
+  </dl>
+  <div class="auto"><b>System does:</b> total ₹48,000 (+ GST). The Material Request shows "Ordered".</div>
+ </div>
+
+ <div class="step buy">
+  <h3>Step 3 · Purchase Receipt <span class="tag">Store keeper</span><span class="tag">standard ERPNext</span></h3>
+  <dl>
+   <dt>What it is</dt><dd>The material has arrived at the gate and been weighed. <b>This is the step that adds the stock.</b></dd>
+   <dt>Open</dt><dd>Open the Purchase Order → <b>Create → Purchase Receipt</b></dd>
+   <dt>Type</dt><dd>Check Accepted Qty = the weight actually received (e.g. <b>1000</b>) · Accepted Warehouse = <b>Raw Material Store</b> · Supplier's challan number</dd>
+   <dt>Then</dt><dd>Submit</dd>
+  </dl>
+  <div class="auto"><b>System does:</b> PIG IRON in the Raw Material Store goes up by 1,000 kg at ₹48. The Command Centre feed shows "PR received from …". This ₹48 is the rate the Foundry Heat will use later.</div>
+ </div>
+
+ <div class="step buy">
+  <h3>Step 4 · Purchase Invoice <span class="tag">Accounts</span><span class="tag">standard ERPNext</span></h3>
+  <dl>
+   <dt>What it is</dt><dd>The supplier's bill. Records how much you owe them.</dd>
+   <dt>Open</dt><dd>Open the Purchase Receipt → <b>Create → Purchase Invoice</b></dd>
+   <dt>Type</dt><dd>Supplier Invoice No and date (from their bill) · check rate and GST match the bill</dd>
+   <dt>Then</dt><dd>Submit</dd>
+  </dl>
+  <div class="auto"><b>System does:</b> the supplier's account shows ₹48,000 (+ GST) payable.</div>
+ </div>
+
+ <div class="step buy">
+  <h3>Step 5 · Payment Entry (Pay) <span class="tag">Accounts</span><span class="tag">standard ERPNext</span></h3>
+  <dl>
+   <dt>What it is</dt><dd>Money paid to the supplier.</dd>
+   <dt>Open</dt><dd>Open the Purchase Invoice → <b>Create → Payment</b></dd>
+   <dt>Type</dt><dd>Mode of Payment (Bank / Cash) · Paid Amount · Reference No and date (cheque or UTR)</dd>
+   <dt>Then</dt><dd>Submit. The invoice shows "Paid".</dd>
+  </dl>
+ </div>
+ <div class="tip">You can skip Step 1 and start with a Purchase Order. You can also make Step 4 and Step 5 later. The stock only depends on <b>Step 3</b>.</div>
+</section>
+
+<!-- ======================= 5 SALES ORDER -->
+<section class="chap">
+ <h2>5. Taking the customer's order (Step 6)</h2>
+ <div class="step sell">
+  <h3>Step 6 · Sales Order <span class="tag">Sales / Marketing</span><span class="tag">standard ERPNext</span></h3>
+  <dl>
+   <dt>What it is</dt><dd>The customer's order: what castings, how many, at what price, and by when. Production plans from it.</dd>
+   <dt>Open</dt><dd>Sales Order → New</dd>
+   <dt>Type</dt><dd>Customer <b>Demo SIP Infra Projects</b> · Customer's Purchase Order <b>TEST/PO/001</b> · Delivery Date = today + 10 days<br>Item row: <b>TEST-MHC-500</b> · Qty <b>20</b> · Rate <b>7200</b> · Warehouse <b>Finished Goods Store</b></dd>
+   <dt>Then</dt><dd>Submit. Write the Sales Order number down; you will choose it in Step 11.</dd>
+  </dl>
+  <div class="auto"><b>System does:</b> total ₹1,44,000. The <b>Order Position</b> report shows Ordered 20, To Cast 20.</div>
+ </div>
+ <div class="tip">A <b>Quotation</b> (standard ERPNext) can come before the Sales Order if the customer asks for a price first: Quotation → Create → Sales Order.</div>
+</section>
+
+<!-- ======================= 6 MAKING -->
+<section class="chap">
+ <h2>6. Making the castings (Steps 7 to 15)</h2>
+ <p class="lead">All these screens are in the foundry app. Example for the whole chapter: one heat of 1,000 kg is melted, and <b>12 castings</b> of TEST-MHC-500 are poured. Some are rejected along the way, and <b>8 reach finished stock</b>.</p>
+
+ <div class="step">
+  <h3>Step 7 · Sand Mix Batch Log <span class="tag">Sand plant operator</span><span class="tag">once per shift</span></h3>
+  <dl>
+   <dt>What it is</dt><dd>Every batch of moulding sand mixed in the mixer, and its test results.</dd>
+   <dt>Open</dt><dd>Sand Mix Batch Log → New</dd>
+   <dt>Type</dt><dd>Date · Shift Day<br>Batch 1: Time 09:00 · FM · New Sand 50 · Used Sand 950 · Moisture 3.40 · Compactability 41 · GCS 1250 · Permeability 172<br>Batch 2: Time 10:00 · FM · New Sand 50 · Used Sand 950 · Moisture <b>4.10</b> · Compactability 43 · GCS 1180 · Permeability 168</dd>
+   <dt>Then</dt><dd>Save during the shift, Submit at the end of the shift</dd>
+  </dl>
+  <div class="auto"><b>System does:</b> fills in the bentonite and coal dust. Batch 1 is <b>OK</b>. Batch 2 is <b>Out of Spec</b> (moisture 4.1 is above 3.6), and the quality manager is alerted. On submit, the sand, bentonite and coal dust are taken out of stock.</div>
+ </div>
+
+ <div class="step">
+  <h3>Step 8 · Moulding Checklist <span class="tag">Moulding supervisor</span><span class="tag">hourly</span></h3>
+  <dl>
+   <dt>What it is</dt><dd>Hour-by-hour count of mould tops and bottoms made on the moulding machine.</dd>
+   <dt>Open</dt><dd>Moulding Checklist → New</dd>
+   <dt>Type</dt><dd>Contractor Group A · Item TEST-MHC-500 · rows: 08:00 Top 5 Bottom 5 · 09:00 Top 5 Bottom 4 · 10:00 Top 2 Bottom 3</dd>
+   <dt>Then</dt><dd>Save</dd>
+  </dl>
+  <div class="auto"><b>System does:</b> Complete Moulds = <b>12</b> (a mould needs one top and one bottom, so it takes the smaller total).</div>
+ </div>
+
+ <div class="step">
+  <h3>Step 9 · Foundry Heat <span class="tag">Melting in-charge</span><span class="tag">every heat</span><span class="tag">the most important screen</span></h3>
+  <dl>
+   <dt>What it is</dt><dd>One melt in the furnace: what metal went in, the time, temperature, power and chemistry. Every later screen points back to the heat.</dd>
+   <dt>Open</dt><dd>Foundry Heat → New</dd>
+   <dt>Type</dt><dd>Date · Shift Day · Furnace <b>IF-1000</b> · Grade <b>GJS-500-7</b> · Material <b>DI</b><br>
+   Charge table (Item · Type · Kg · Warehouse):<br>
+   PIG IRON · Metallic · 300 · Raw Material Store<br>
+   MS SCRAP · Metallic · 200 · Raw Material Store<br>
+   CI SCRAP · Metallic · 200 · Raw Material Store<br>
+   DI RETURN · Metallic · 300 · Foundry Return Yard<br>
+   CARBURISER 10 · FESIMG 14 · FESI INOCULANT 8 · FERRO MANGANESE 3 (Type Addition, Raw Material Store)<br>
+   Start 10:00 · Tapping 11:15 · Tapping Temp 1510 · Pouring Temp first 1440, last 1385 · Units Consumed 615<br>
+   Chemistry: C 3.62 · Si 2.48 · Mn 0.22 · P 0.03 · S 0.012 · Mg 0.044</dd>
+   <dt>Then</dt><dd><b>Save</b> while charging (stage "Charging"), then <b>Submit</b> when the metal is tapped</dd>
+  </dl>
+  <div class="auto"><b>System does:</b> takes each material's rate from stock and works out the cost: Metallic 1,000 kg, Additions 35 kg, total ≈ ₹45,425, cost ≈ ₹45.43 per kg. Melting time 75 minutes. CE 4.457. Chemistry OK (outside the grade limits it turns red and sends an alert). Power 615 kWh per tonne.<br>
+  <b>On submit:</b> all 1,035 kg are taken out of the stores, the stage becomes <b>Tapped</b>, and the furnace lining count goes up by 1.</div>
+ </div>
+
+ <div class="step">
+  <h3>Step 10 · Spectro Analysis <span class="tag">Lab</span><span class="tag">every heat</span></h3>
+  <dl>
+   <dt>What it is</dt><dd>The spectrometer result for the heat's metal sample.</dd>
+   <dt>Open</dt><dd>Spectro Analysis → New</dd>
+   <dt>Type</dt><dd>Heat Type Foundry Heat · Heat = your heat · Sample Type Final · C 3.62 · Si 2.48 · Mn 0.22 · P 0.03 · S 0.012 · Mg 0.044</dd>
+   <dt>Then</dt><dd>Submit</dd>
+  </dl>
+  <div class="auto"><b>System does:</b> Result <b>Pass</b> against the grade. A Fail sends an alert.</div>
+ </div>
+
+ <div class="step">
+  <h3>Step 11 · Foundry Production Report <span class="tag">Production supervisor</span><span class="tag">once per shift</span></h3>
+  <dl>
+   <dt>What it is</dt><dd>How many castings each moulder poured from each heat, and how many were bad at knockout. <b>This is the step that puts castings into stock.</b></dd>
+   <dt>Open</dt><dd>Foundry Production Report → New</dd>
+   <dt>Type</dt><dd>Date · Shift Day · Material DI<br>
+   Line 1: Heat = your heat · Customer SIP · Item TEST-MHC-500 · Moulder <b>Group A</b> · Nos <b>8</b> · Rejected <b>1</b> · Defect Blow Hole · Sales Order = your order<br>
+   Line 2: same heat and item · Moulder <b>Group B</b> · Nos <b>4</b> · Rejected 0<br>
+   Return Metal Weighed (kg) = <b>230</b> (runners and risers put on the scale)</dd>
+   <dt>Then</dt><dd>Submit</dd>
+  </dl>
+  <div class="auto"><b>System does:</b> weight 12 × 60 = 720 kg. The 11 good castings go into <b>WIP - Cast Rough</b> at the heat's cost (≈ ₹2,726 each). 230 kg of DI RETURN goes into the Return Yard. A <b>Casting Rejection</b> record is made for the blow hole. The heat now shows <b>Yield 72 %</b> and stage <b>Poured</b>, and the pattern count goes up.</div>
+ </div>
+
+ <div class="step">
+  <h3>Step 12 · Shot Blast Log <span class="tag">Shot blast operator</span></h3>
+  <dl>
+   <dt>What it is</dt><dd>Castings cleaned of sand in the shot blast machine.</dd>
+   <dt>Open</dt><dd>Shot Blast Log → New</dd>
+   <dt>Type</dt><dd>Date · Machine Shot Blasting Machine · Manpower 2 · Time 14:00 to 15:30 → click <b>Get Castings Waiting for Shot Blast</b>. Delete the rows you did not blast.</dd>
+   <dt>Then</dt><dd>Submit</dd>
+  </dl>
+  <div class="auto"><b>System does:</b> fills the castings and their weights, and works out 1.5 working hours. Stage becomes <b>Shot Blasted</b>.</div>
+ </div>
+
+ <div class="step">
+  <h3>Step 13 · First Line Inspection <span class="tag">Quality inspector</span></h3>
+  <dl>
+   <dt>What it is</dt><dd>The first quality check after shot blasting. Good castings move on and bad ones are rejected.</dd>
+   <dt>Open</dt><dd>First Line Inspection → New → click <b>Get Castings Pending Inspection</b></dd>
+   <dt>Type</dt><dd>On the Group A row: Rej. at Pouring (G) = <b>1</b> · Defect = Cold Shut. Group B row: no change.</dd>
+   <dt>Then</dt><dd>Submit</dd>
+  </dl>
+  <div class="auto"><b>System does:</b> received 11, rejected 1, good 10, rejection 9.09 %. The 10 good castings move to <b>WIP - Unfinished</b>. The rejected one is turned back into 60 kg of DI RETURN. An alert is sent because rejection is above 8 %. Stage becomes <b>Inspected</b>.</div>
+ </div>
+
+ <div class="step">
+  <h3>Step 14 · Grinding Report <span class="tag">Fettling supervisor</span></h3>
+  <dl>
+   <dt>What it is</dt><dd>The work done by each grinder (used for their pay and output).</dd>
+   <dt>Open</dt><dd>Grinding Report → New</dd>
+   <dt>Type</dt><dd>Worker Mintu Sheikh · Item TEST-MHC-500 · Pcs 8</dd>
+   <dt>Then</dt><dd>Save</dd>
+  </dl>
+  <div class="auto"><b>System does:</b> weight 8 × 60 = 480 kg.</div>
+ </div>
+
+ <div class="step">
+  <h3>Step 15 · Finishing Inspection <span class="tag">Quality / finishing</span></h3>
+  <dl>
+   <dt>What it is</dt><dd>The final check after grinding and painting. <b>This is the step that puts castings into finished stock</b> (ready to sell).</dd>
+   <dt>Open</dt><dd>Finishing Inspection → New → click <b>Get Unfinished Stock</b></dd>
+   <dt>Type</dt><dd>On the TEST-MHC-500 row: Finish Done (F) = <b>8</b> · Heat = your heat · Setting OK</dd>
+   <dt>Then</dt><dd>Submit</dd>
+  </dl>
+  <div class="auto"><b>System does:</b> 8 castings move to the <b>Finished Goods Store</b> and 2 stay unfinished. Stage becomes <b>In Finished Goods</b>.</div>
+ </div>
+ <div class="tip"><b>Count check:</b> 12 poured → 1 rejected at knockout → 11 → 1 rejected at first line → 10 → 8 finished + 2 still being finished.</div>
+</section>
+
+<!-- ======================= 7 SELLING -->
+<section class="chap">
+ <h2>7. Selling and getting paid (Steps 16 to 19)</h2>
+
+ <div class="step sell">
+  <h3>Step 16 · Load Test Report <span class="tag">Quality</span><span class="tag">foundry app</span></h3>
+  <dl>
+   <dt>What it is</dt><dd>The strength test certificate for manhole covers and gratings (EN 124). Many customers want it with the delivery.</dd>
+   <dt>Open</dt><dd>Load Test Report → New</dd>
+   <dt>Type</dt><dd>Ref No TEST/TC/001 · Customer SIP · Sales Order = your order<br>Line: Item TEST-MHC-500 · Material DI · Standard EN 124 · Load Class D400 · Applied Load 410 · Block Dia 250 · Duration 30 · Observation "No crack"</dd>
+   <dt>Then</dt><dd>Submit. Print → <b>Load Test Certificate</b>.</dd>
+  </dl>
+  <div class="auto"><b>System does:</b> fills in the Required Load (400 kN for D400). 410 is at least 400, so the result is <b>Pass</b>.</div>
+ </div>
+
+ <div class="step sell">
+  <h3>Step 17 · Delivery Note <span class="tag">Dispatch</span><span class="tag">standard ERPNext + foundry fields</span></h3>
+  <dl>
+   <dt>What it is</dt><dd>The castings leave the factory. <b>This is the step that takes them out of stock.</b></dd>
+   <dt>Open</dt><dd>Open the Sales Order → <b>Create → Delivery Note</b></dd>
+   <dt>Type</dt><dd>Qty <b>5</b> · Warehouse Finished Goods Store · <b>Foundry Heat</b> = your heat · vehicle number and transporter</dd>
+   <dt>Then</dt><dd>Submit</dd>
+  </dl>
+  <div class="auto"><b>System does:</b> links the load test certificate by itself and takes 5 castings out of finished stock (3 are left). Stage becomes <b>Dispatched</b>, and the Sales Order shows 25 % delivered.</div>
+ </div>
+
+ <div class="step sell">
+  <h3>Step 18 · Sales Invoice <span class="tag">Accounts</span><span class="tag">standard ERPNext</span></h3>
+  <dl>
+   <dt>What it is</dt><dd>The bill to the customer (with GST and, if set up, e-invoice/e-way bill through India Compliance).</dd>
+   <dt>Open</dt><dd>Open the Delivery Note → <b>Create → Sales Invoice</b></dd>
+   <dt>Type</dt><dd>Check rate and taxes</dd>
+   <dt>Then</dt><dd>Submit</dd>
+  </dl>
+  <div class="auto"><b>System does:</b> 5 × ₹7,200 = <b>₹36,000</b> (+ GST) is now due from the customer.</div>
+ </div>
+
+ <div class="step sell">
+  <h3>Step 19 · Payment Entry (Receive) <span class="tag">Accounts</span><span class="tag">standard ERPNext</span></h3>
+  <dl>
+   <dt>What it is</dt><dd>Money received from the customer.</dd>
+   <dt>Open</dt><dd>Open the Sales Invoice → <b>Create → Payment</b></dd>
+   <dt>Type</dt><dd>Mode of Payment · Received Amount · Reference No and date</dd>
+   <dt>Then</dt><dd>Submit. The invoice shows "Paid". The cycle is complete.</dd>
+  </dl>
+ </div>
+ <div class="tip">The other 15 castings of the order: keep repeating Steps 9 to 17 until the order is fully delivered. The <b>Order Position</b> report shows what is still to cast, what is in process and what is ready.</div>
+</section>
+
+<!-- ======================= 8 ALL SCREENS -->
+<section class="chap">
+ <h2>8. Every screen in the app</h2>
+ <p class="lead">The main flow uses about 20 screens. The others below are records the plant keeps on the side: sand, labour, quality, lab, maintenance and power. Fill them when the event happens.</p>
+
+ <h3>Production and shop floor</h3>
+ <table>
+  <tr><th style="width:30%">Screen</th><th>What it is for</th><th style="width:24%">When / who</th></tr>
+  <tr><td>Foundry Heat</td><td>One melt in the induction furnace (charge, cost, temperature, chemistry)</td><td>Every heat · melting in-charge</td></tr>
+  <tr><td>Cupola Heat</td><td>One melt in the cupola (grey iron), charge by charge, including coke and limestone</td><td>Every cupola melt · cupola in-charge</td></tr>
+  <tr><td>Foundry Production Report</td><td>Castings poured per heat, per moulder; knockout rejections; return metal</td><td>Each shift · production supervisor</td></tr>
+  <tr><td>Pouring Log</td><td>Pouring time per casting, to check the pouring speed (kg per second)</td><td>Sample pours · pouring team</td></tr>
+  <tr><td>Sand Mix Batch Log</td><td>Every sand batch mixed, with its test results</td><td>Each shift · sand plant</td></tr>
+  <tr><td>Moulding Checklist</td><td>Hourly count of mould tops and bottoms on the machine</td><td>Hourly · moulding supervisor</td></tr>
+  <tr><td>Hand Moulding Checklist</td><td>Pattern check before hand moulding: markings, gates, core print and so on</td><td>Before hand moulding · supervisor</td></tr>
+  <tr><td>Labour Deployment</td><td>Who worked on which job in the shift</td><td>Each shift · supervisor</td></tr>
+  <tr><td>Shot Blast Log</td><td>Castings cleaned in the shot blast machine</td><td>Each run · operator</td></tr>
+  <tr><td>Grinding Report</td><td>Pieces and weight ground by each grinder</td><td>Daily · fettling supervisor</td></tr>
+ </table>
+
+ <h3>Quality and laboratory</h3>
+ <table>
+  <tr><th style="width:30%">Screen</th><th>What it is for</th><th style="width:24%">When / who</th></tr>
+  <tr><td>Spectro Analysis</td><td>Chemistry of a heat sample; Pass or Fail against the grade</td><td>Every heat · lab</td></tr>
+  <tr><td>Sand Test</td><td>Full lab test of sand (LOI, clay, AFS …) against the sand specification</td><td>Daily or weekly · lab</td></tr>
+  <tr><td>First Line Inspection</td><td>First check after shot blasting; moves good castings on and rejects bad ones</td><td>Daily · QC inspector</td></tr>
+  <tr><td>Finishing Inspection</td><td>Final check after grinding and painting; moves castings to finished stock</td><td>Daily · QC / finishing</td></tr>
+  <tr><td>Casting Rejection</td><td>One record per rejected casting (stage, defect, moulder, weight). <b>Usually made for you</b>; type one by hand only for customer returns.</td><td>Automatic · QC</td></tr>
+  <tr><td>Visual Inspection</td><td>OK / Not OK on marking, shrinkage, cold shut, mismatch, fitment …</td><td>Sample check · QC</td></tr>
+  <tr><td>Casting Weight Log</td><td>Six sample weights compared with the book weight</td><td>Sample check · QC</td></tr>
+  <tr><td>Tensile Test</td><td>Strength (UTS, proof stress, elongation, hardness); Pass or Fail against the grade</td><td>Per heat or batch · lab</td></tr>
+  <tr><td>Microstructure Test</td><td>Nodularity, nodule count, ferrite and pearlite; Pass or Fail</td><td>Per heat or batch · lab</td></tr>
+  <tr><td>Load Test Report</td><td>EN 124 load test certificate for covers and gratings</td><td>Before dispatch · QC</td></tr>
+  <tr><td>Pattern Inspection</td><td>Periodic pattern check; marks the pattern "Needs Repair" when needed</td><td>Monthly · pattern shop</td></tr>
+  <tr><td>Instrument Calibration</td><td>Calibration date and next due date of each instrument; sends a reminder before it is due</td><td>When calibrated · QC</td></tr>
+ </table>
+
+ <h3>Maintenance and power</h3>
+ <table>
+  <tr><th style="width:30%">Screen</th><th>What it is for</th><th style="width:24%">When / who</th></tr>
+  <tr><td>PM Plan</td><td>The maintenance plan of one machine (tasks and how often)</td><td>Once per machine · maintenance manager</td></tr>
+  <tr><td>PM Job</td><td>A maintenance job made <b>by the system</b> each morning when tasks fall due. The fitter ticks each task and submits.</td><td>When due · fitter</td></tr>
+  <tr><td>Machine Daily Checklist</td><td>Daily tasks on the moulding line, signed up to three times a day</td><td>Daily · line operator</td></tr>
+  <tr><td>Breakdown Log</td><td>A machine breakdown: time, reason, repair time and spares used (spares are taken out of stock)</td><td>When it happens · maintenance</td></tr>
+  <tr><td>Weekly Maintenance Book</td><td>A contractor maintenance visit: workers and jobs done</td><td>Weekly · maintenance</td></tr>
+  <tr><td>Shot Blast Wear Log</td><td>Wear parts changed in the shot blast machine, and the hours since the last change</td><td>When changed · maintenance</td></tr>
+  <tr><td>Meter Reading</td><td>Electricity meter reading; works out the kWh per tonne melted</td><td>Daily · electrician</td></tr>
+ </table>
+ <p class="mut">Pages: <b>Foundry Command Centre</b> is a live picture of the plant (heats, stages, alerts, charts). <b>Heat Journey</b> (a button on each heat) shows that heat's history.</p>
+</section>
+
+<!-- ======================= 9 REPORTS -->
+<section class="chap">
+ <h2>9. Reports: what each one tells you</h2>
+ <table>
+  <tr><th style="width:28%">Report</th><th>Question it answers</th></tr>
+  <tr><td>Daily Melt and Cost</td><td>How much did we melt each day, at what cost per kg, and with what yield?</td></tr>
+  <tr><td>Melting Charge Summary</td><td>How much pig iron, scrap, return metal and alloy went into the furnaces this month?</td></tr>
+  <tr><td>Rejection Analysis</td><td>Which defects, moulders and items cause the most rejections, and how much metal value did we lose?</td></tr>
+  <tr><td>Moulder Production</td><td>How much did each moulder or contractor make, and how much do we pay them?</td></tr>
+  <tr><td>Order Position</td><td>For each sales order line: ordered, dispatched, ready, in process, still to cast; are we on time?</td></tr>
+  <tr><td>Finishing Stock in Hand</td><td>Per customer and item: how many castings are unfinished and how many are finished?</td></tr>
+  <tr><td>Power Consumption</td><td>Units used per day and kWh per tonne against the 620 target</td></tr>
+  <tr><td>PM Plan vs Performed</td><td>Was planned maintenance done on time? (compliance %)</td></tr>
+  <tr><td><i>Standard ERPNext:</i> Stock Balance, Stock Ledger, Accounts Payable, Accounts Receivable, Sales Register, Purchase Register</td><td>Stock in each store; who owes us and whom we owe; sales and purchase totals</td></tr>
+ </table>
+ <p>How to use a report: open it, set <b>From Date</b> and <b>To Date</b>, and choose other filters if needed. Click a row to see the documents behind it, and use the ⋯ menu to export to Excel.</p>
+</section>
+
+<!-- ======================= 10 DAILY ROUTINE -->
+<section class="chap">
+ <h2>10. Who enters what, every day</h2>
+ <table>
+  <tr><th>Person</th><th>Morning</th><th>During the shift</th><th>End of the shift / day</th></tr>
+  <tr><td>Store keeper</td><td>Check stock (Stock Balance)</td><td>Purchase Receipt for every truck received</td><td>Material Request for anything low</td></tr>
+  <tr><td>Purchase</td><td>Purchase Orders from Material Requests</td><td>—</td><td>Follow up open orders</td></tr>
+  <tr><td>Sand plant</td><td>—</td><td>Sand Mix Batch Log rows</td><td>Submit the Sand Mix Batch Log</td></tr>
+  <tr><td>Moulding</td><td>Hand Moulding Checklist, Labour Deployment</td><td>Moulding Checklist every hour</td><td>—</td></tr>
+  <tr><td>Melting</td><td>Foundry Heat: save while charging</td><td>Submit each heat at tapping</td><td>Meter Reading</td></tr>
+  <tr><td>Lab</td><td>—</td><td>Spectro Analysis for every heat</td><td>Sand Test; Tensile and Microstructure tests</td></tr>
+  <tr><td>Production supervisor</td><td>—</td><td>—</td><td>Foundry Production Report (submit)</td></tr>
+  <tr><td>Fettling / QC</td><td>Shot Blast Log</td><td>First Line Inspection; Grinding Report</td><td>Finishing Inspection (submit)</td></tr>
+  <tr><td>Dispatch</td><td>Load Test Report</td><td>Delivery Note for each truck</td><td>—</td></tr>
+  <tr><td>Accounts</td><td>Payments due</td><td>Purchase Invoice, Sales Invoice</td><td>Payment Entries</td></tr>
+  <tr><td>Maintenance</td><td>PM Jobs for today</td><td>Breakdown Log when needed</td><td>Machine Daily Checklist</td></tr>
+  <tr><td>Plant head</td><td>Command Centre, Daily Melt and Cost</td><td>Alerts (bell icon)</td><td>Rejection Analysis, Order Position</td></tr>
+ </table>
+</section>
+
+<!-- ======================= 11 MISTAKES -->
+<section class="chap">
+ <h2>11. Mistakes and common error messages</h2>
+ <h3>Correcting a submitted document</h3>
+ <p>1. Open it and click <b>Cancel</b>. Everything it did (stock moves, rejections, heat stage) is undone.<br>
+ 2. Click <b>Amend</b>. A copy opens; fix it and <b>Submit</b> again.<br>
+ 3. <b>Cancel the later documents first.</b> Example: to fix a Production Report, first cancel the First Line Inspection made after it. The system will not let you cancel a heat while later documents still use it. This is on purpose.</p>
+
+ <h3>Common messages</h3>
+ <table>
+  <tr><th style="width:38%">Message</th><th>What it means and what to do</th></tr>
+  <tr><td>HSN/SAC Code is required</td><td>The item has no GST code. Foundry items get one automatically. For any other item, type its HSN code in the Item.</td></tr>
+  <tr><td>Insufficient stock / Negative stock</td><td>The store does not have that much. Check that the Purchase Receipt (or previous step) is <b>submitted</b> and the warehouse is right.</td></tr>
+  <tr><td>Cannot cancel because … is linked</td><td>A later document uses this one. Cancel that first.</td></tr>
+  <tr><td>Chemistry Out of Range (red)</td><td>Not an error: the heat is outside the grade limits. Correct the melt or inform quality.</td></tr>
+  <tr><td>Out of Spec (sand)</td><td>Not an error: the sand batch is outside the specification. Correct the mix.</td></tr>
+  <tr><td>Mandatory fields required</td><td>A field marked with a red star is empty. Fill it.</td></tr>
+  <tr><td>Demo data: a line says FAIL</td><td>Open <b>Error Log</b> (search bar), copy the latest entry and send it to the developer.</td></tr>
+ </table>
+</section>
+
+<!-- ======================= 12 CHECKLIST -->
+<section class="chap">
+ <h2>12. Test checklist</h2>
+ <p class="lead">Use a <b>test site</b>. Do the steps in order and tick when the result matches.</p>
+ <table>
+  <tr><th>#</th><th>Screen</th><th>Expected result</th><th class="ok">✓</th></tr>
+  <tr><td class="n">A</td><td>Item TEST-MHC-500</td><td>Saves; HSN 73251000 filled by itself</td><td></td></tr>
+  <tr><td class="n">B</td><td>Foundry Pattern</td><td>Saved; Balance 100</td><td></td></tr>
+  <tr><td class="n">1</td><td>Material Request</td><td>Submitted; PIG IRON 1,000 kg</td><td></td></tr>
+  <tr><td class="n">2</td><td>Purchase Order</td><td>₹48,000 (+ GST); MR shows Ordered</td><td></td></tr>
+  <tr><td class="n">3</td><td>Purchase Receipt</td><td>Stock Balance: PIG IRON +1,000 kg in Raw Material Store</td><td></td></tr>
+  <tr><td class="n">4</td><td>Purchase Invoice</td><td>Supplier payable ₹48,000 (+ GST)</td><td></td></tr>
+  <tr><td class="n">5</td><td>Payment Entry (Pay)</td><td>Invoice shows Paid</td><td></td></tr>
+  <tr><td class="n">6</td><td>Sales Order</td><td>₹1,44,000; Order Position: To Cast 20</td><td></td></tr>
+  <tr><td class="n">7</td><td>Sand Mix Batch Log</td><td>Batch 1 OK, Batch 2 Out of Spec; sand issued on submit</td><td></td></tr>
+  <tr><td class="n">8</td><td>Moulding Checklist</td><td>Complete Moulds 12</td><td></td></tr>
+  <tr><td class="n">9</td><td>Foundry Heat</td><td>Metallic 1,000 kg; cost ≈ ₹45.43/kg; CE 4.457; stage Tapped on submit</td><td></td></tr>
+  <tr><td class="n">10</td><td>Spectro Analysis</td><td>Pass</td><td></td></tr>
+  <tr><td class="n">11</td><td>Production Report</td><td>Nos 12, 720 kg; 11 in WIP - Cast Rough; Yield 72 %; stage Poured</td><td></td></tr>
+  <tr><td class="n">12</td><td>Shot Blast Log</td><td>1.5 hours; stage Shot Blasted</td><td></td></tr>
+  <tr><td class="n">13</td><td>First Line Inspection</td><td>Good 10, rejection 9.09 %; 10 in WIP - Unfinished; stage Inspected</td><td></td></tr>
+  <tr><td class="n">14</td><td>Grinding Report</td><td>480 kg</td><td></td></tr>
+  <tr><td class="n">15</td><td>Finishing Inspection</td><td>8 in Finished Goods Store; stage In Finished Goods</td><td></td></tr>
+  <tr><td class="n">16</td><td>Load Test Report</td><td>Required 400 kN; Pass</td><td></td></tr>
+  <tr><td class="n">17</td><td>Delivery Note</td><td>5 out; 3 left; stage Dispatched; load test linked</td><td></td></tr>
+  <tr><td class="n">18</td><td>Sales Invoice</td><td>₹36,000 (+ GST)</td><td></td></tr>
+  <tr><td class="n">19</td><td>Payment Entry (Receive)</td><td>Invoice shows Paid</td><td></td></tr>
+  <tr><td class="n">R</td><td>Reports</td><td>Daily Melt and Cost shows your heat; Order Position: Dispatched 5, In FG 3, In Process 2, To Cast 10</td><td></td></tr>
+ </table>
+ <div class="tip">If a result does not match, write down the step number, what you typed and what you saw, take a screenshot, and copy the latest <b>Error Log</b> entry. Send these to the developer.</div>
+ <p class="mut" style="margin-top:14px">EDCONS Foundry app for ERPNext v16 · Simple guide, purchase to sales. Grade limits, sand specification, moulder rates, melting loss, return-metal value and HSN codes are default values; the client should confirm them.</p>
+</section>
+
+</body>
+</html>
