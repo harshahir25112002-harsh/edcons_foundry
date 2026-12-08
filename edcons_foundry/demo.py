@@ -71,10 +71,13 @@ MIXES = [
 LOG = []
 
 
-def make_demo_data(force=0):
+def make_demo_data(force=0, notify_user=None):
 	LOG.clear()
 	if frappe.db.count("Foundry Heat") and not cint(force):
-		print("Foundry Heats already exist on this site; demo data not loaded. Use force=1 to add more anyway.")
+		msg = "Foundry Heats already exist on this site; demo data not loaded. Use force=1 to add more anyway."
+		print(msg)
+		if notify_user:
+			frappe.publish_realtime("msgprint", msg, user=notify_user)
 		return
 	frappe.flags.in_demo = True
 	ctx = frappe._dict()
@@ -112,8 +115,26 @@ def make_demo_data(force=0):
 	step("Lab and QC records", lambda: lab(ctx, mid))
 	step("Maintenance", lambda: maintenance(ctx, mid))
 	step("Draft heat being charged now", lambda: draft_heat(ctx))
-	print("\n".join(LOG))
-	print("\nDemo data ready. Open /app/foundry-command-centre")
+	report = "\n".join(LOG)
+	print(report)
+	print("\nDemo data ready. Open /app/foundry")
+	fails = sum(1 for line in LOG if line.startswith("FAIL"))
+	if fails:
+		frappe.log_error(title=f"EDCONS demo data: {fails} step(s) failed", message=report)
+	if notify_user:
+		summary = "\n".join(line.split("\n")[0] for line in LOG)
+		frappe.publish_realtime(
+			"msgprint",
+			{
+				"title": "EDCONS demo data",
+				"indicator": "orange" if fails else "green",
+				"message": (f"{fails} step(s) failed; full details are in Error Log.<br>" if fails else "All steps OK.<br>")
+				+ "<pre style='white-space:pre-wrap;max-height:60vh'>"
+				+ frappe.utils.escape_html(summary)
+				+ "</pre>",
+			},
+			user=notify_user,
+		)
 	return LOG
 
 
@@ -540,5 +561,5 @@ def maintenance(ctx, d):
 @frappe.whitelist()
 def enqueue_demo():
 	frappe.only_for("System Manager")
-	frappe.enqueue("edcons_foundry.demo.make_demo_data", queue="long", timeout=3600)
+	frappe.enqueue("edcons_foundry.demo.make_demo_data", queue="long", timeout=3600, notify_user=frappe.session.user)
 	return "Demo data is being created in the background. Refresh the Command Centre in 2-3 minutes."

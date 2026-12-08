@@ -16,6 +16,7 @@ from edcons_foundry.utils.foundry import (
 	log_activity,
 	make_stock_entry,
 	require,
+	restore_heats,
 	stock_qty,
 )
 
@@ -87,6 +88,7 @@ class FinishingInspection(Document):
 		self.ignore_linked_doctypes = ("Stock Entry", "Casting Rejection")
 		cancel_linked_docs(self, "Casting Rejection")
 		cancel_linked_stock_entries(self)
+		restore_heats(self, "items")
 
 
 @frappe.whitelist()

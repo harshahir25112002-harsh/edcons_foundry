@@ -145,7 +145,7 @@ function heat_show_journey(heat) {
 			${ev
 				.map(
 					(x) => `<li style="position:relative;padding:4px 0 12px 14px">
-					<span style="position:absolute;left:-21px;top:9px;width:12px;height:12px;border-radius:50%;background:${x.title === __("Rejected") ? "#dc2626" : "#059669"}"></span>
+					<span style="position:absolute;left:-21px;top:9px;width:12px;height:12px;border-radius:50%;background:${x.title === __("Rejected") ? "var(--red-600, #dc2626)" : "var(--green-600, #059669)"}"></span>
 					<b>${e(x.title)}</b> <span class="text-muted small">${e(frappe.datetime.str_to_user(x.time))}</span><br>
 					<a href="/app/${frappe.router.slug(x.doctype)}/${encodeURIComponent(x.name)}">${e(x.doctype)} ${e(x.name)}</a>
 					${x.detail ? `<div class="text-muted small">${e(x.detail)}</div>` : ""}</li>`

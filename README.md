@@ -28,11 +28,19 @@ ERPNext must be installed first. When it is installed and the setup wizard has b
   - the FM daily checklist (PR 31)
   - a preventive-maintenance template for each of the 21 machines in PR 24, with the client's own tasks
 
+It also:
+
+- adds one desktop icon, **EDCONS Foundry**, which opens the Foundry workspace (every form, report and the Command Centre on one page). The duplicate icon Frappe v16 generates for the workspace is hidden.
+- fills a missing **HSN/SAC code** on foundry items, which India Compliance requires (castings 73251000, pig iron 72011000, CI/DI return 72041000, and so on) [ASSUMED; confirm with the accountant]. The same hook runs whenever an item is saved. A code someone has entered is never changed.
+
 If the company did not exist yet at install time, open **Foundry Settings → Create Missing Masters**. That runs the same setup again, and it is safe to repeat.
 
 ## User guide
 
-[docs/EDCONS_Foundry_User_Guide.pdf](docs/EDCONS_Foundry_User_Guide.pdf) walks through every screen in flow order, with its meaning and a worked example that matches the demo data.
+[docs/EDCONS_Foundry_User_Guide_and_Test_Script.pdf](docs/EDCONS_Foundry_User_Guide_and_Test_Script.pdf):
+
+- **Part 1, user guide:** every screen in flow order, with its meaning and a worked example that matches the demo data.
+- **Part 2, test script:** exact entries to type on a test site (one casting from the furnace to the invoice, then lab, maintenance, reports and cancelling), each with the result it must give.
 
 ## Demo data (test site only)
 
@@ -40,7 +48,7 @@ If the company did not exist yet at install time, open **Foundry Settings → Cr
 bench --site demo.local execute edcons_foundry.demo.make_demo_data
 ```
 
-You can also use **Foundry Settings → Setup → Load Demo Data**, which runs in the background.
+You can also use **Foundry Settings → Setup → Load Demo Data**, which runs in the background and pops up the OK/FAIL list when it is done. Failed steps are also saved in Error Log.
 
 The demo creates about 9 working days of history. It enters and submits each document as a user would, so every automation really runs. It creates:
 
@@ -94,11 +102,11 @@ Scheduled jobs also run on their own:
 - a weekly moulder-rejection alert
 - the 22:00 day summary email (recipients are set in Foundry Settings)
 
-Cancelling any foundry document cancels everything it created.
+Cancelling any foundry document cancels everything it created, and puts the heat back on the stage its remaining documents prove.
 
 ## Screens
 
-- **Foundry Command Centre** (`/app/foundry-command-centre`), with these parts:
+- **Foundry Command Centre** (`/app/foundry-command-centre`). It follows the desk theme (Light, Dark, or Automatic, which uses the computer's setting) and redraws as soon as the theme changes. It has these parts:
   - a KPI strip with 14-day trends
   - the plant flow drawing, with every live heat as a chip at its stage and a live number at each station
   - stages bar

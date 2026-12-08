@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
-from edcons_foundry.utils.foundry import advance_stage, log_activity, reset_stage
+from edcons_foundry.utils.foundry import advance_stage, log_activity, restore_stage
 
 
 def on_submit(doc, method=None):
@@ -39,13 +39,7 @@ def on_submit(doc, method=None):
 
 def on_cancel(doc, method=None):
 	for heat in {d.foundry_heat for d in doc.items if d.get("foundry_heat")}:
-		still = frappe.db.sql(
-			"""select 1 from `tabDelivery Note Item` i join `tabDelivery Note` d on d.name = i.parent
-			where d.docstatus = 1 and i.foundry_heat = %s and d.name != %s limit 1""",
-			(heat, doc.name),
-		)
-		if not still:
-			reset_stage(heat, "In Finished Goods")
+		restore_stage(heat, exclude=doc.name)
 
 
 def _sales_orders(doc):

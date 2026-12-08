@@ -5,13 +5,15 @@ grouped the way the user picks, with the metal value lost."""
 
 import frappe
 from frappe import _
-from frappe.utils import flt
+from frappe.utils import add_days, flt, getdate, nowdate
 
 GROUPS = {"Defect": "defect", "Moulder": "moulder", "Item": "item_code", "Stage": "stage", "Heat": "heat"}
 
 
 def execute(filters=None):
 	f = frappe._dict(filters or {})
+	f.to_date = getdate(f.to_date or nowdate())
+	f.from_date = getdate(f.from_date or add_days(f.to_date, -29))
 	g1 = GROUPS.get(f.group_by or "Defect", "defect")
 	g2 = GROUPS.get(f.then_by or "Moulder", "moulder")
 	if g2 == g1:
@@ -66,7 +68,7 @@ def execute(filters=None):
 			c = t["children"][k2]
 			data.append({"label": k2, "indent": 1, "parent_label": k1, "qty": c["qty"], "weight": c["weight"], "value": c["value"], "docs": c["docs"], "share": c["qty"] / total * 100})
 	if rows:
-		data.append({"label": _("Total"), "bold": 1, "qty": sum(t["qty"] for t in tree.values()), "weight": sum(t["weight"] for t in tree.values()), "value": sum(t["value"] for t in tree.values()), "docs": len(rows), "share": 100})
+		data.append({"label": _("Total"), "bold": 1, "indent": 0, "qty": sum(t["qty"] for t in tree.values()), "weight": sum(t["weight"] for t in tree.values()), "value": sum(t["value"] for t in tree.values()), "docs": len(rows), "share": 100})
 	top10 = order[:10]
 	run = 0
 	cum_vals = []

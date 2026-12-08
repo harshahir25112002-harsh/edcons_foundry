@@ -4,6 +4,11 @@ and never overwrites values the user has changed."""
 import frappe
 from frappe import _
 
+from edcons_foundry.utils.gst import backfill_hsn
+
+APP_ICON_LABEL = "EDCONS Foundry"
+WORKSPACE = "Foundry"
+
 # ------------------------------------------------------------------ seed data (from client sheets)
 ITEM_GROUPS = [
 	("Raw Material", None),
@@ -280,6 +285,8 @@ def run_setup():
 		make_inoculation_chart,
 		make_checklist_templates,
 		make_company_masters,
+		backfill_hsn,
+		setup_desktop,
 	]
 	for step in steps:
 		try:
@@ -423,3 +430,45 @@ def make_company_masters():
 		settings.flags.ignore_permissions = True
 		settings.flags.ignore_mandatory = True
 		settings.save()
+
+
+def setup_desktop():
+	"""One desktop icon, "EDCONS Foundry", that opens the Foundry workspace (every form, report and the
+	Command Centre on one page). Frappe v16 also generates an icon per public workspace; that one is
+	hidden so the desktop shows a single foundry icon. Does nothing on versions without Desktop Icon."""
+	if not frappe.db.exists("DocType", "Desktop Icon"):
+		return
+	meta = frappe.get_meta("Desktop Icon")
+	values = {
+		"label": APP_ICON_LABEL,
+		"icon_type": "App",
+		"link_type": "External",
+		"link": f"/app/{frappe.scrub(WORKSPACE).replace('_', '-')}",
+		"logo_url": "/assets/edcons_foundry/images/foundry.svg",
+		"app": "edcons_foundry",
+		"hidden": 0,
+		"standard": 1,
+		"idx": 1,
+	}
+	values = {k: v for k, v in values.items() if meta.has_field(k) or k == "label"}
+	name = frappe.db.get_value("Desktop Icon", {"icon_type": "App", "app": "edcons_foundry"}, "name") or (
+		APP_ICON_LABEL if frappe.db.exists("Desktop Icon", APP_ICON_LABEL) else None
+	)
+	if name:
+		frappe.db.set_value("Desktop Icon", name, {k: v for k, v in values.items() if k != "label"}, update_modified=False)
+	else:
+		icon = frappe.new_doc("Desktop Icon")
+		icon.update(values)
+		icon.flags.ignore_permissions = True
+		icon.insert(ignore_links=True, ignore_if_duplicate=True)
+		name = icon.name
+	# the auto-generated workspace icon would be a second "Foundry" icon on the desktop
+	for dup in frappe.get_all("Desktop Icon", filters={"icon_type": "Link", "link_to": WORKSPACE, "owner": ["!=", "Guest"]}, pluck="name"):
+		frappe.db.set_value("Desktop Icon", dup, {"hidden": 1, "parent_icon": name} if meta.has_field("parent_icon") else {"hidden": 1}, update_modified=False)
+	try:
+		from frappe.desk.doctype.desktop_icon.desktop_icon import clear_every_users_desktop_icons
+
+		clear_every_users_desktop_icons()
+	except Exception:
+		frappe.cache.delete_key("desktop_icons")
+		frappe.cache.delete_key("bootinfo")

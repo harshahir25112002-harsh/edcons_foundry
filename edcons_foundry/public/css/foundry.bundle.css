@@ -57,3 +57,17 @@
 
 /* Out-of-spec cells in sand and inspection grids */
 .foundry-bad { color: var(--red-600, #dc2626) !important; font-weight: 600; }
+
+/* Dark theme (Frappe sets data-theme="dark"; Automatic follows the computer's setting) */
+[data-theme="dark"] .indicator-pill.fstage-charging { background: rgba(255, 106, 43, 0.16); color: #ff9a6b; }
+[data-theme="dark"] .indicator-pill.fstage-tapped { background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
+[data-theme="dark"] .indicator-pill.fstage-poured { background: rgba(77, 163, 255, 0.16); color: #7cb9ff; }
+[data-theme="dark"] .indicator-pill.fstage-blasted { background: rgba(154, 164, 174, 0.16); color: #c2c9d0; }
+[data-theme="dark"] .indicator-pill.fstage-inspected { background: rgba(167, 139, 250, 0.16); color: #c4b5fd; }
+[data-theme="dark"] .indicator-pill.fstage-fg { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; }
+[data-theme="dark"] .indicator-pill.fstage-dispatched { background: rgba(42, 157, 118, 0.2); color: #5fd3a8; }
+[data-theme="dark"] .foundry-track span { background: var(--gray-800, #2a313a); }
+[data-theme="dark"] .foundry-track span.done { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+[data-theme="dark"] .foundry-strip .bad b,
+[data-theme="dark"] .foundry-bad { color: #f87171 !important; }
+[data-theme="dark"] .foundry-strip .good b { color: #34d399; }

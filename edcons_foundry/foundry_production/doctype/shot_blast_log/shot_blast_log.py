@@ -6,7 +6,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt, time_diff_in_hours
 
-from edcons_foundry.utils.foundry import advance_stage, item_weight, log_activity
+from edcons_foundry.utils.foundry import advance_stage, item_weight, log_activity, restore_heats
 
 
 class ShotBlastLog(Document):
@@ -23,6 +23,9 @@ class ShotBlastLog(Document):
 		if self.time_from and self.time_to and not flt(self.working_hours):
 			h = time_diff_in_hours(str(self.time_to), str(self.time_from))
 			self.working_hours = h + 24 if h < 0 else h
+
+	def on_cancel(self):
+		restore_heats(self, "lines")
 
 	def on_submit(self):
 		for heat in {r.heat for r in self.lines if r.heat}:

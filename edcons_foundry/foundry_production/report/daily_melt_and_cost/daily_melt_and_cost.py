@@ -4,11 +4,13 @@
 
 import frappe
 from frappe import _
-from frappe.utils import flt
+from frappe.utils import add_days, flt, getdate, nowdate
 
 
 def execute(filters=None):
 	f = frappe._dict(filters or {})
+	f.to_date = getdate(f.to_date or nowdate())
+	f.from_date = getdate(f.from_date or add_days(f.to_date, -29))
 	columns = [
 		{"label": _("Day / Heat"), "fieldname": "label", "fieldtype": "Data", "width": 170},
 		{"label": _("Heat"), "fieldname": "heat", "fieldtype": "Link", "options": "Foundry Heat", "width": 0, "hidden": 1},
@@ -74,6 +76,7 @@ def execute(filters=None):
 			{
 				"label": _("Total"),
 				"bold": 1,
+				"indent": 0,
 				"heats": tot.heats,
 				"metallic": tot.metallic,
 				"far": tot.far,

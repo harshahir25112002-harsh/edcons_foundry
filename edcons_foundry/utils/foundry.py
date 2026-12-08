@@ -335,3 +335,36 @@ def item_weight(item_code):
 def month_start(d):
 	d = getdate(d)
 	return d.replace(day=1)
+
+
+# latest stage first: where each stage comes from (child table, parent, heat field)
+STAGE_SOURCES = [
+	("Dispatched", "Delivery Note Item", "Delivery Note", "foundry_heat"),
+	("In Finished Goods", "Finishing Inspection Item", "Finishing Inspection", "heat"),
+	("Inspected", "First Line Inspection Item", "First Line Inspection", "heat"),
+	("Shot Blasted", "Shot Blast Line", "Shot Blast Log", "heat"),
+	("Poured", "Foundry Production Line", "Foundry Production Report", "heat"),
+]
+
+
+def restore_stage(heat, exclude=None):
+	"""After a cancel, put the heat back on the furthest stage its still-submitted documents prove.
+	`exclude` is the document being cancelled."""
+	dt = heat_doctype(heat)
+	if not dt:
+		return
+	for stage, child, parent, field in STAGE_SOURCES:
+		if frappe.db.sql(
+			f"""select 1 from `tab{child}` c join `tab{parent}` p on p.name = c.parent
+			where p.docstatus = 1 and c.{field} = %s and p.name != %s limit 1""",
+			(heat, exclude or ""),
+		):
+			return reset_stage(heat, stage)
+	reset_stage(heat, "Tapped" if frappe.db.get_value(dt, heat, "docstatus") == 1 else "Charging")
+
+
+def restore_heats(doc, table, field="heat"):
+	"""restore_stage + refresh_heat_results for every heat on a cancelled document."""
+	for heat in {r.get(field) for r in doc.get(table) or [] if r.get(field)}:
+		restore_stage(heat, exclude=doc.name)
+		refresh_heat_results(heat)

@@ -4,11 +4,15 @@
 
 import frappe
 from frappe import _
-from frappe.utils import flt
+from frappe.utils import flt, getdate, nowdate
+
+from edcons_foundry.utils.foundry import month_start
 
 
 def execute(filters=None):
 	f = frappe._dict(filters or {})
+	f.to_date = getdate(f.to_date or nowdate())
+	f.from_date = getdate(f.from_date or month_start(f.to_date))
 	columns = [
 		{"label": _("Moulder / Item"), "fieldname": "label", "fieldtype": "Data", "width": 260},
 		{"label": _("Type"), "fieldname": "moulder_type", "fieldtype": "Data", "width": 95},

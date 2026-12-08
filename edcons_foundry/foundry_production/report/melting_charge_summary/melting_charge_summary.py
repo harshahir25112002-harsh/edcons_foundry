@@ -22,7 +22,7 @@ def execute(filters=None):
 	item_codes = [i.item_code for i in items]
 	columns = [{"label": _("Month"), "fieldname": "month", "fieldtype": "Data", "width": 100}, {"label": _("Heats"), "fieldname": "heats", "fieldtype": "Int", "width": 65}]
 	for code in item_codes:
-		columns.append({"label": code, "fieldname": frappe.scrub(code), "fieldtype": "Float", "precision": 0, "width": 110})
+		columns.append({"label": code, "fieldname": _col(code), "fieldtype": "Float", "precision": 0, "width": 110})
 	columns += [
 		{"label": _("Total Metallic (kg)"), "fieldname": "metallic", "fieldtype": "Float", "precision": 0, "width": 130},
 		{"label": _("Additions (kg)"), "fieldname": "additions", "fieldtype": "Float", "precision": 0, "width": 110},
@@ -62,7 +62,7 @@ def execute(filters=None):
 		}
 		for c in charge:
 			if c.ym == h.ym:
-				row[frappe.scrub(c.item_code)] = flt(c.kg)
+				row[_col(c.item_code)] = flt(c.kg)
 		# the client's April PR 9 showed 111 % yield; flag impossible numbers instead of printing them
 		if row["yield_pct"] > 100:
 			row["check"] = _("FAR more than charge: check weights")
@@ -81,10 +81,18 @@ def execute(filters=None):
 	chart = {
 		"data": {
 			"labels": [r["month"] for r in data if not r.get("bold")],
-			"datasets": [{"name": code, "values": [round(flt(r.get(frappe.scrub(code))) / 1000, 2) for r in data if not r.get("bold")]} for code in top],
+			"datasets": [{"name": code, "values": [round(flt(r.get(_col(code))) / 1000, 2) for r in data if not r.get("bold")]} for code in top],
 		},
 		"type": "bar",
 		"barOptions": {"stacked": 1},
 		"height": 260,
 	}
 	return columns, data, _("Tonnes by charge item, month by month"), chart
+
+
+def _col(item_code):
+	"""Column name for a charge item: prefixed so it can never clash with month/heats/far/cost..., and
+	reduced to letters, digits and underscores (item codes may hold '(', '/', '.')."""
+	import re
+
+	return "ch_" + re.sub(r"[^a-z0-9_]", "_", frappe.scrub(item_code or ""))

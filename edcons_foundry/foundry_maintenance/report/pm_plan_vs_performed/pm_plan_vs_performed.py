@@ -11,7 +11,8 @@ FREQ_DAYS = {"Daily": 1, "Weekly": 7, "Bi-Weekly": 14, "Monthly": 30, "In Two Mo
 
 def execute(filters=None):
 	f = frappe._dict(filters or {})
-	from_date, to_date = getdate(f.from_date), getdate(f.to_date)
+	to_date = getdate(f.to_date or nowdate())
+	from_date = getdate(f.from_date or to_date.replace(month=1, day=1))
 	days = date_diff(to_date, from_date) + 1
 	today = getdate(nowdate())
 	columns = [

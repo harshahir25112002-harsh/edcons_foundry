@@ -4,13 +4,15 @@
 
 import frappe
 from frappe import _
-from frappe.utils import flt
+from frappe.utils import add_days, flt, getdate, nowdate
 
 from edcons_foundry.utils.foundry import get_settings
 
 
 def execute(filters=None):
 	f = frappe._dict(filters or {})
+	f.to_date = getdate(f.to_date or nowdate())
+	f.from_date = getdate(f.from_date or add_days(f.to_date, -29))
 	s = get_settings()
 	target = flt(s.kwh_per_mt_target)
 	rate = flt(s.power_rate)
@@ -37,7 +39,7 @@ def execute(filters=None):
 		"Meter Reading",
 		filters=filt,
 		fields=["name", "reading_date", "meter", "furnace", "reading", "consumed_kwh", "heats_400", "heats_1000", "melted_mt", "kwh_per_mt"],
-		order_by="reading_date, reading_time",
+		order_by="reading_date asc, reading_time asc",
 	)
 	for r in rows:
 		r.vs_target = flt(r.kwh_per_mt) - target if flt(r.kwh_per_mt) and target else 0
@@ -56,11 +58,13 @@ def execute(filters=None):
 		"height": 240,
 	}
 	kwh = sum(flt(r.consumed_kwh) for r in furnace_rows)
+	# the furnace VCB is a sub-meter of the main incoming: cost the main meter only, or the furnace kWh would be paid twice
+	cost_rows = [r for r in rows if r.meter == "Main VCB Incoming"] or rows
 	mt = sum(flt(r.melted_mt) for r in furnace_rows)
 	summary = [
 		{"label": _("Furnace kWh"), "value": kwh, "datatype": "Float"},
 		{"label": _("Melted (MT)"), "value": round(mt, 2), "datatype": "Float"},
 		{"label": _("Average kWh / MT"), "value": round(kwh / mt) if mt else 0, "datatype": "Float", "indicator": "Red" if mt and target and kwh / mt > target else "Green"},
-		{"label": _("Power cost"), "value": sum(flt(r.cost) for r in rows), "datatype": "Currency"},
+		{"label": _("Power cost"), "value": sum(flt(r.cost) for r in cost_rows), "datatype": "Currency"},
 	]
 	return columns, rows, None, chart, summary

@@ -33,8 +33,43 @@ const FCC_STAGE = {
 	Dispatched: [11, "done"],
 };
 const FCC_STAGES = Object.keys(FCC_STAGE);
-const FCC_SC = { run: "#4da3ff", wait: "#8a95a1", rej: "#f05252", done: "#34d399" };
-const FCC_STAGE_COLOURS = ["#ff6a2b", "#ffb347", "#4da3ff", "#8a95a1", "#a78bfa", "#34d399", "#2a9d76"];
+// Colours follow the desk theme (Light, Dark, or Automatic = the computer's setting).
+// Neutrals come from Frappe's own CSS variables; accents from the matching palette below.
+const FCC_PAL = {
+	dark: {
+		mol: "#ff6a2b", blue: "#4da3ff", green: "#34d399", amber: "#fbbf24", red: "#f05252", wait: "#8a95a1", redtext: "#f39b9b",
+		bar2: "#5d6873", floor: "#2a313a", ground: "#11161b", track: "#232a33", idle: "#4a535e", chip: "#151a1f",
+		area0: "rgba(251,191,36,.28)", area1: "rgba(251,191,36,0)",
+		stages: ["#ff6a2b", "#ffb347", "#4da3ff", "#8a95a1", "#a78bfa", "#34d399", "#2a9d76"],
+		pal: ["#ff6a2b", "#4da3ff", "#9aa4ae", "#a78bfa", "#fbbf24", "#34d399", "#f472b6", "#22d3ee", "#c084fc", "#f87171"],
+		ink: "#e9edf1", mut: "#9aa4ae", line: "#3a424c", card: "#1a2027",
+	},
+	light: {
+		mol: "#e0561c", blue: "#1d6fd1", green: "#0f8a5f", amber: "#c98a12", red: "#d93636", wait: "#7b8590", redtext: "#c62828",
+		bar2: "#aab2bb", floor: "#b8c0c8", ground: "#eceff2", track: "#e4e8ec", idle: "#c3c9cf", chip: "#ffffff",
+		area0: "rgba(201,138,18,.22)", area1: "rgba(201,138,18,0)",
+		stages: ["#e0561c", "#d98a1f", "#1d6fd1", "#7b8590", "#6d4fd6", "#0f8a5f", "#0b6b4a"],
+		pal: ["#e0561c", "#1d6fd1", "#7b8590", "#6d4fd6", "#c98a12", "#0f8a5f", "#d9467f", "#0e9bb5", "#9b51e0", "#d93636"],
+		ink: "#1f272e", mut: "#6c7680", line: "#d1d8dd", card: "#ffffff",
+	},
+};
+const FCC_SC = {};
+let FCC_T = {};
+
+function fcc_theme() {
+	const dark = document.documentElement.getAttribute("data-theme") === "dark";
+	const base = dark ? FCC_PAL.dark : FCC_PAL.light;
+	const cs = getComputedStyle(document.documentElement);
+	const v = (name, fallback) => (cs.getPropertyValue(name) || "").trim() || fallback;
+	FCC_T = Object.assign({ dark }, base, {
+		ink: v("--text-color", base.ink),
+		mut: v("--text-muted", base.mut),
+		line: v("--border-color", base.line),
+		card: v("--card-bg", v("--fg-color", base.card)),
+	});
+	Object.assign(FCC_SC, { run: FCC_T.blue, wait: FCC_T.wait, rej: FCC_T.red, done: FCC_T.green });
+	return FCC_T;
+}
 
 const FCC_REPORTS = [
 	["Daily Melt and Cost", __("Heats by day with charge, FAR, yield, power and metal cost. Expand a day to see its heats."), "PR 2 / PR 9"],
@@ -81,12 +116,16 @@ class FoundryCommandCentre {
 		this.days = 30;
 		this.date = frappe.datetime.get_today();
 		this.data = null;
+		fcc_theme();
 		this.setup_toolbar();
 		this.render_shell();
 		this.make_drawer();
 		this.bind();
 		frappe.require("foundry_command_centre.bundle.js", () => this.refresh());
 		frappe.realtime.on("foundry_activity", (d) => this.on_activity(d));
+		// Theme switch (or the computer going dark/light in Automatic mode): redraw in the new colours
+		this.theme_obs = new MutationObserver(() => this.on_theme());
+		this.theme_obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 		this.timer = setInterval(() => {
 			if (this.live && !document.hidden && frappe.get_route_str() === "foundry-command-centre") this.refresh(true);
 		}, 60000);
@@ -152,10 +191,10 @@ class FoundryCommandCentre {
 			<div class="panel">
 				<div class="ph"><h2>${__("Plant flow")}</h2>
 					<div class="legend">
-						<span><i style="background:${FCC_SC.run}"></i>${__("working")}</span>
-						<span><i style="background:${FCC_SC.wait}"></i>${__("waiting")}</span>
-						<span><i style="background:${FCC_SC.rej}"></i>${__("off grade")}</span>
-						<span><i style="background:${FCC_SC.done}"></i>${__("done")}</span>
+						<span><i class="lg-run"></i>${__("working")}</span>
+						<span><i class="lg-wait"></i>${__("waiting")}</span>
+						<span><i class="lg-rej"></i>${__("off grade")}</span>
+						<span><i class="lg-done"></i>${__("done")}</span>
 						<span>${__("Click a heat for its journey, a station for its documents.")}</span>
 					</div>
 				</div>
@@ -243,6 +282,13 @@ class FoundryCommandCentre {
 		this.ro.observe(this.$w[0]);
 	}
 
+	on_theme() {
+		fcc_theme();
+		Object.values(this.charts).forEach((c) => c.dispose());
+		this.charts = {};
+		if (this.data) this.render();
+	}
+
 	tab(p) {
 		this.$w.find(".tab").each((_, b) => b.setAttribute("aria-selected", b.dataset.p === p ? "true" : "false"));
 		this.$w.find("section[data-panel]").each((_, s) => (s.hidden = s.dataset.panel !== p));
@@ -295,7 +341,8 @@ class FoundryCommandCentre {
 				.join(" ");
 			return `<svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
 		};
-		const colours = { melt: "#ff6a2b", yield: "#4da3ff", rejection: "#f05252", power: "#fbbf24", cost: "#ff6a2b" };
+		const T = FCC_T;
+		const colours = { melt: T.mol, yield: T.blue, rejection: T.red, power: T.amber, cost: T.mol };
 		this.$w.find(".kpis").html(
 			kpis
 				.map((k) => {
@@ -314,7 +361,7 @@ class FoundryCommandCentre {
 					return `<div class="kpi${warn ? " warn" : ""}" tabindex="0" role="button" data-k="${FCC_E(k.key)}"
 						title="${warn ? FCC_E(__("Above target {0}", [k.target])) : ""}">
 						<small>${FCC_E(k.label)}</small><b>${shown}</b><span class="u">${FCC_E(k.unit)}</span>${delta}
-						${spark(k.spark, colours[k.key] || "#4da3ff")}</div>`;
+						${spark(k.spark, colours[k.key] || T.blue)}</div>`;
 				})
 				.join("")
 		);
@@ -355,19 +402,19 @@ class FoundryCommandCentre {
 			};
 		});
 		const busy = (i) => chips.some((c) => c.st === i && c.s === "run") || (st[i] && Number(st[i].value) > 0);
-		let s = `<rect x="0" y="${FY}" width="1560" height="10" fill="#2a313a"/><rect x="0" y="${FY + 10}" width="1560" height="110" fill="#11161b"/>`;
+		let s = `<rect x="0" y="${FY}" width="1560" height="10" fill="${FCC_T.floor}"/><rect x="0" y="${FY + 10}" width="1560" height="110" fill="${FCC_T.ground}"/>`;
 		s += SX.slice(0, -1)
 			.map((x, i) => {
 				const a = x + (i === 0 ? 54 : 52),
 					b = SX[i + 1] - (i === 10 ? 64 : 52);
 				const on = this.live && busy(i) && busy(i + 1);
-				const c = on ? "#4da3ff" : "#4a535e";
-				return `<rect x="${a}" y="${FY - 26}" width="${b - a}" height="12" rx="6" fill="#232a33"/><line x1="${a + 6}" y1="${FY - 20}" x2="${b - 6}" y2="${FY - 20}" stroke="${c}" stroke-width="3" stroke-linecap="round" class="${on ? "flow" : ""}"/><path d="M${b - 10} ${FY - 25} l8 5 l-8 5" fill="none" stroke="${c}" stroke-width="2"/>`;
+				const c = on ? FCC_T.blue : FCC_T.idle;
+				return `<rect x="${a}" y="${FY - 26}" width="${b - a}" height="12" rx="6" fill="${FCC_T.track}"/><line x1="${a + 6}" y1="${FY - 20}" x2="${b - 6}" y2="${FY - 20}" stroke="${c}" stroke-width="3" stroke-linecap="round" class="${on ? "flow" : ""}"/><path d="M${b - 10} ${FY - 25} l8 5 l-8 5" fill="none" stroke="${c}" stroke-width="2"/>`;
 			})
 			.join("");
 		const ry = flow.return_yard || {};
-		s += `<path d="M${SX[8]} ${FY + 52} V${FY + 70} H${SX[2]} V${FY + 64}" fill="none" stroke="#f05252" stroke-width="2.5" stroke-dasharray="7 6" class="${this.live ? "flow" : ""}"/><path d="M${SX[9]} ${FY + 52} V${FY + 70} H${SX[8]}" fill="none" stroke="#f05252" stroke-width="2.5" stroke-dasharray="7 6"/><path d="M${SX[2] - 6} ${FY + 64} l6 -9 l6 9" fill="#f05252"/>
-			<text x="${(SX[2] + SX[8]) / 2}" y="${FY + 92}" text-anchor="middle" fill="#f39b9b" font-size="13">${FCC_E(
+		s += `<path d="M${SX[8]} ${FY + 52} V${FY + 70} H${SX[2]} V${FY + 64}" fill="none" stroke="${FCC_T.red}" stroke-width="2.5" stroke-dasharray="7 6" class="${this.live ? "flow" : ""}"/><path d="M${SX[9]} ${FY + 52} V${FY + 70} H${SX[8]}" fill="none" stroke="${FCC_T.red}" stroke-width="2.5" stroke-dasharray="7 6"/><path d="M${SX[2] - 6} ${FY + 64} l6 -9 l6 9" fill="${FCC_T.red}"/>
+			<text x="${(SX[2] + SX[8]) / 2}" y="${FY + 92}" text-anchor="middle" fill="${FCC_T.redtext}" font-size="13">${FCC_E(
 			__("Return yard {0} kg · {1} pcs rejected today · rejects and runners go back into the next heat", [
 				FCC_N(ry.kg),
 				FCC_N(ry.rejected_today),
@@ -377,17 +424,17 @@ class FoundryCommandCentre {
 			const t = st[i] || {};
 			return `<g class="stn" tabindex="0" role="link" data-route="${FCC_E(t.route || "")}" aria-label="${FCC_E(t.label)}">
 				<rect x="${x - 60}" y="${FY - 130}" width="120" height="186" fill="transparent"/>${FCC_ART[i](x, FY)}
-				<text class="sl" x="${x}" y="${FY + 30}" text-anchor="middle" fill="#e9edf1" font-size="14" font-weight="600">${FCC_E(t.label)}</text>
-				<text x="${x}" y="${FY + 47}" text-anchor="middle" fill="#9aa4ae" font-size="12">${FCC_E(FCC_N(t.value, t.value % 1 ? 1 : 0) + " " + (t.unit || ""))}</text></g>`;
+				<text class="sl" x="${x}" y="${FY + 30}" text-anchor="middle" fill="${FCC_T.ink}" font-size="14" font-weight="600">${FCC_E(t.label)}</text>
+				<text x="${x}" y="${FY + 47}" text-anchor="middle" fill="${FCC_T.mut}" font-size="12">${FCC_E(FCC_N(t.value, t.value % 1 ? 1 : 0) + " " + (t.unit || ""))}</text></g>`;
 		}).join("");
 		SX.forEach((x, i) => {
 			const at = chips.filter((c) => c.st === i);
 			const top = FY - 128 - (i === 4 ? 10 : 0);
 			at.slice(0, 4).forEach((c, j) => {
 				const y = top - j * 26 - 20;
-				s += `<g class="chip" data-id="${FCC_E(c.id)}" tabindex="0" role="button" aria-label="${FCC_E(c.title)}"><title>${FCC_E(c.title)}</title><rect x="${x - 50}" y="${y}" width="100" height="22" rx="11" fill="#151a1f" stroke="${FCC_SC[c.s]}" stroke-width="1.6"/><circle cx="${x - 38}" cy="${y + 11}" r="4" fill="${FCC_SC[c.s]}"/><text x="${x - 28}" y="${y + 15.5}" fill="#e9edf1" font-size="12" font-weight="600">${FCC_E(c.label)}</text></g>`;
+				s += `<g class="chip" data-id="${FCC_E(c.id)}" tabindex="0" role="button" aria-label="${FCC_E(c.title)}"><title>${FCC_E(c.title)}</title><rect x="${x - 50}" y="${y}" width="100" height="22" rx="11" fill="${FCC_T.chip}" stroke="${FCC_SC[c.s]}" stroke-width="1.6"/><circle cx="${x - 38}" cy="${y + 11}" r="4" fill="${FCC_SC[c.s]}"/><text x="${x - 28}" y="${y + 15.5}" fill="${FCC_T.ink}" font-size="12" font-weight="600">${FCC_E(c.label)}</text></g>`;
 			});
-			if (at.length > 4) s += `<text x="${x}" y="${top - 4 * 26 - 24}" text-anchor="middle" fill="#9aa4ae" font-size="12">+${at.length - 4} ${__("more")}</text>`;
+			if (at.length > 4) s += `<text x="${x}" y="${top - 4 * 26 - 24}" text-anchor="middle" fill="${FCC_T.mut}" font-size="12">+${at.length - 4} ${__("more")}</text>`;
 		});
 		this.$w.find("svg.plant").html(s);
 	}
@@ -396,14 +443,14 @@ class FoundryCommandCentre {
 		const total = FCC_STAGES.reduce((a, k) => a + (counts[k] || 0), 0);
 		const $s = this.$w.find(".stages");
 		if (!total) {
-			$s.html(`<div style="flex:1;color:#9aa4ae;cursor:default">${__("No heats in the last 30 days yet. Start a heat to see it move along the line.")}</div>`);
+			$s.html(`<div style="flex:1;color:var(--mut);cursor:default">${__("No heats in the last 30 days yet. Start a heat to see it move along the line.")}</div>`);
 			return;
 		}
 		$s.html(
 			FCC_STAGES.filter((k) => counts[k])
 				.map(
 					(k, i) =>
-						`<div data-stage="${FCC_E(k)}" title="${FCC_E(__(k))}: ${counts[k]}" style="flex:${counts[k]};background:${FCC_STAGE_COLOURS[FCC_STAGES.indexOf(k)]}">${FCC_E(__(k))} ${counts[k]}</div>`
+						`<div data-stage="${FCC_E(k)}" title="${FCC_E(__(k))}: ${counts[k]}" style="flex:${counts[k]};background:${FCC_T.stages[FCC_STAGES.indexOf(k)]}">${FCC_E(__(k))} ${counts[k]}</div>`
 				)
 				.join("")
 		);
@@ -430,8 +477,8 @@ class FoundryCommandCentre {
 				<h2>${FCC_E(h.name)}</h2>
 				<p class="note">${FCC_E(frappe.datetime.str_to_user(h.posting_date))} · ${FCC_E(h.shift || "")} · ${FCC_E(h.furnace || "")} · ${FCC_E(h.grade || h.material || "")}</p>
 				<div class="stagebar" title="${FCC_E(__(h.stage))}">${FCC_STAGES.map((s, i) => `<span class="${i < cur ? "on" : i === cur ? "cur" : ""}" title="${FCC_E(__(s))}"></span>`).join("")}</div>
-				<p class="note">${__("Stage")}: <b style="color:#e9edf1">${FCC_E(__(h.stage))}</b>${
-					h.chemistry_status === "Out of Range" ? ` · <span style="color:#f05252">${FCC_E(h.chemistry_notes || __("chemistry off grade"))}</span>` : ""
+				<p class="note">${__("Stage")}: <b style="color:var(--ink)">${FCC_E(__(h.stage))}</b>${
+					h.chemistry_status === "Out of Range" ? ` · <span style="color:var(--red)">${FCC_E(h.chemistry_notes || __("chemistry off grade"))}</span>` : ""
 				}</p>
 				<div class="kv">${kv.map(([a, b]) => `<div><small>${FCC_E(a)}</small>${FCC_E(b)}</div>`).join("")}</div>
 				<h3>${__("Charge")}</h3>
@@ -441,7 +488,7 @@ class FoundryCommandCentre {
 				<h3>${__("Journey and documents created")}</h3>
 				<ul class="tl">${events
 					.map(
-						(e) => `<li style="--c:${e.title === __("Rejected") ? "#f05252" : "#34d399"}"><b>${FCC_E(e.title)}</b>
+						(e) => `<li style="--c:${e.title === __("Rejected") ? FCC_T.red : FCC_T.green}"><b>${FCC_E(e.title)}</b>
 						<small>${FCC_E(frappe.datetime.str_to_user(e.time))}</small><br>
 						<a href="/app/${frappe.router.slug(e.doctype)}/${encodeURIComponent(e.name)}">${FCC_E(e.doctype)} ${FCC_E(e.name)}</a>
 						${e.detail ? `<br><small>${FCC_E(e.detail)}</small>` : ""}</li>`
@@ -463,11 +510,12 @@ class FoundryCommandCentre {
 			this.$w.find("[data-chart]").html(`<div class="empty">${__("Charts are loading. If this stays, run bench build for edcons_foundry.")}</div>`);
 			return;
 		}
-		const AX = { axisLine: { lineStyle: { color: "#3a424c" } }, axisLabel: { color: "#9aa4ae" }, splitLine: { lineStyle: { color: "#232a33" } } };
-		const TT = { backgroundColor: "#0e1114", borderColor: "#3a424c", textStyle: { color: "#e9edf1" } };
+		const T = FCC_T;
+		const AX = { axisLine: { lineStyle: { color: T.line } }, axisLabel: { color: T.mut }, splitLine: { lineStyle: { color: T.track } } };
+		const TT = { backgroundColor: T.card, borderColor: T.line, textStyle: { color: T.ink } };
 		const base = {
 			backgroundColor: "transparent",
-			textStyle: { color: "#9aa4ae" },
+			textStyle: { color: T.mut },
 			tooltip: Object.assign({ trigger: "axis" }, TT),
 			grid: { left: 48, right: 56, top: 30, bottom: 28 },
 		};
@@ -495,14 +543,14 @@ class FoundryCommandCentre {
 		const c1 = mk(
 			"c1",
 			{
-				legend: { data: [__("Charged t"), __("Yield %")], textStyle: { color: "#9aa4ae" }, right: 0, top: 0 },
-				xAxis: Object.assign({ type: "category", data: days }, AX, { axisLabel: { color: "#9aa4ae", interval: narrow ? 6 : "auto" } }),
+				legend: { data: [__("Charged t"), __("Yield %")], textStyle: { color: T.mut }, right: 0, top: 0 },
+				xAxis: Object.assign({ type: "category", data: days }, AX, { axisLabel: { color: T.mut, interval: narrow ? 6 : "auto" } }),
 				yAxis: [
 					Object.assign({ type: "value", name: "t" }, AX),
-					Object.assign({ type: "value", min: 50, max: 100 }, AX, { axisLabel: { color: "#9aa4ae", formatter: "{value}%" }, splitLine: { show: false } }),
+					Object.assign({ type: "value", min: 50, max: 100 }, AX, { axisLabel: { color: T.mut, formatter: "{value}%" }, splitLine: { show: false } }),
 				],
 				series: [
-					{ name: __("Charged t"), type: "bar", data: c.melt_mt, itemStyle: { color: "#ff6a2b", borderRadius: [3, 3, 0, 0] }, barMaxWidth: 18 },
+					{ name: __("Charged t"), type: "bar", data: c.melt_mt, itemStyle: { color: T.mol, borderRadius: [3, 3, 0, 0] }, barMaxWidth: 18 },
 					{
 						name: __("Yield %"),
 						type: "line",
@@ -510,8 +558,8 @@ class FoundryCommandCentre {
 						smooth: true,
 						connectNulls: true,
 						data: c.yield_pct,
-						lineStyle: { color: "#4da3ff", width: 2.5 },
-						itemStyle: { color: "#4da3ff" },
+						lineStyle: { color: T.blue, width: 2.5 },
+						itemStyle: { color: T.blue },
 						symbolSize: 5,
 					},
 				],
@@ -527,19 +575,19 @@ class FoundryCommandCentre {
 			});
 		}
 
-		const pal = ["#ff6a2b", "#4da3ff", "#9aa4ae", "#a78bfa", "#fbbf24", "#34d399", "#f472b6", "#22d3ee", "#c084fc", "#f87171"];
+		const pal = T.pal;
 		mk(
 			"c2",
 			{
 				tooltip: Object.assign({ trigger: "item", valueFormatter: (v) => FCC_N(v / 1000, 2) + " t" }, TT),
-				legend: { type: "scroll", bottom: 0, textStyle: { color: "#9aa4ae" }, itemWidth: 10, itemHeight: 10, pageTextStyle: { color: "#9aa4ae" } },
+				legend: { type: "scroll", bottom: 0, textStyle: { color: T.mut }, itemWidth: 10, itemHeight: 10, pageTextStyle: { color: T.mut } },
 				series: [
 					{
 						type: "pie",
 						radius: ["46%", "70%"],
 						center: ["50%", "42%"],
-						itemStyle: { borderColor: "#1a2027", borderWidth: 3 },
-						label: { color: "#e9edf1", formatter: "{d}%" },
+						itemStyle: { borderColor: T.card, borderWidth: 3 },
+						label: { color: T.ink, formatter: "{d}%" },
 						data: c.charge_mix.map((r, i) => ({ name: r.item_code, value: Math.round(r.kg), itemStyle: { color: pal[i % pal.length] } })),
 					},
 				],
@@ -553,17 +601,17 @@ class FoundryCommandCentre {
 		const c3 = mk(
 			"c3",
 			{
-				xAxis: Object.assign({ type: "category", data: def.map((d) => d.defect) }, AX, { axisLabel: { color: "#9aa4ae", interval: 0, rotate: narrow || def.length > 6 ? 30 : 0, fontSize: 11 } }),
+				xAxis: Object.assign({ type: "category", data: def.map((d) => d.defect) }, AX, { axisLabel: { color: T.mut, interval: 0, rotate: narrow || def.length > 6 ? 30 : 0, fontSize: 11 } }),
 				yAxis: [
 					Object.assign({ type: "value", name: "pcs" }, AX),
-					Object.assign({ type: "value", max: 100 }, AX, { axisLabel: { color: "#9aa4ae", formatter: "{value}%" }, splitLine: { show: false } }),
+					Object.assign({ type: "value", max: 100 }, AX, { axisLabel: { color: T.mut, formatter: "{value}%" }, splitLine: { show: false } }),
 				],
 				grid: { left: 48, right: 48, top: 30, bottom: 56 },
 				series: [
 					{
 						type: "bar",
 						name: __("Pieces"),
-						data: def.map((d, i) => ({ value: d.qty, itemStyle: { color: i < 3 ? "#f05252" : "#5d6873", borderRadius: [3, 3, 0, 0] } })),
+						data: def.map((d, i) => ({ value: d.qty, itemStyle: { color: i < 3 ? T.red : T.bar2, borderRadius: [3, 3, 0, 0] } })),
 						barMaxWidth: 40,
 					},
 					{
@@ -571,8 +619,8 @@ class FoundryCommandCentre {
 						name: __("Cumulative %"),
 						yAxisIndex: 1,
 						data: def.map((d) => +(((cum += Number(d.qty)) / (tot || 1)) * 100).toFixed(1)),
-						lineStyle: { color: "#fbbf24" },
-						itemStyle: { color: "#fbbf24" },
+						lineStyle: { color: T.amber },
+						itemStyle: { color: T.amber },
 					},
 				],
 			},
@@ -591,7 +639,7 @@ class FoundryCommandCentre {
 		mk(
 			"c4",
 			{
-				xAxis: Object.assign({ type: "category", data: days }, AX, { axisLabel: { color: "#9aa4ae", interval: narrow ? 6 : "auto" } }),
+				xAxis: Object.assign({ type: "category", data: days }, AX, { axisLabel: { color: T.mut, interval: narrow ? 6 : "auto" } }),
 				yAxis: Object.assign({ type: "value", scale: true }, AX),
 				series: [
 					{
@@ -600,13 +648,13 @@ class FoundryCommandCentre {
 						smooth: true,
 						connectNulls: true,
 						data: c.kwh_per_mt,
-						lineStyle: { color: "#fbbf24", width: 2.5 },
-						itemStyle: { color: "#fbbf24" },
+						lineStyle: { color: T.amber, width: 2.5 },
+						itemStyle: { color: T.amber },
 						areaStyle: {
-							color: { type: "linear", x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: "rgba(251,191,36,.28)" }, { offset: 1, color: "rgba(251,191,36,0)" }] },
+							color: { type: "linear", x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: T.area0 }, { offset: 1, color: T.area1 }] },
 						},
 						markLine: target
-							? { silent: true, symbol: "none", data: [{ yAxis: target }], lineStyle: { color: "#f05252", type: "dashed" }, label: { color: "#f05252", formatter: __("target") + " {c}" } }
+							? { silent: true, symbol: "none", data: [{ yAxis: target }], lineStyle: { color: T.red, type: "dashed" }, label: { color: T.red, formatter: __("target") + " {c}" } }
 							: undefined,
 					},
 				],
@@ -619,13 +667,13 @@ class FoundryCommandCentre {
 			"c5",
 			{
 				tooltip: Object.assign({ trigger: "axis", axisPointer: { type: "shadow" } }, TT),
-				legend: { top: 0, left: 0, itemGap: 16, textStyle: { color: "#9aa4ae" }, itemWidth: 10, itemHeight: 10 },
+				legend: { top: 0, left: 0, itemGap: 16, textStyle: { color: T.mut }, itemWidth: 10, itemHeight: 10 },
 				grid: { left: 110, right: 20, top: 30, bottom: 24 },
 				xAxis: Object.assign({ type: "value" }, AX),
-				yAxis: Object.assign({ type: "category", data: cust }, AX, { axisLabel: { color: "#9aa4ae", width: 100, overflow: "truncate" } }),
+				yAxis: Object.assign({ type: "category", data: cust }, AX, { axisLabel: { color: T.mut, width: 100, overflow: "truncate" } }),
 				series: [
-					[__("Delivered"), "delivered", "#34d399"],
-					[__("Pending"), "pending", "#ff6a2b"],
+					[__("Delivered"), "delivered", T.green],
+					[__("Pending"), "pending", T.mol],
 				].map(([n, k, col]) => ({
 					name: n,
 					type: "bar",
@@ -648,8 +696,8 @@ class FoundryCommandCentre {
 		mk(
 			"c6",
 			{
-				xAxis: Object.assign({ type: "category", data: days }, AX, { axisLabel: { color: "#9aa4ae", interval: narrow ? 6 : "auto" } }),
-				yAxis: Object.assign({ type: "value", scale: true }, AX, { axisLabel: { color: "#9aa4ae", formatter: "₹{value}" } }),
+				xAxis: Object.assign({ type: "category", data: days }, AX, { axisLabel: { color: T.mut, interval: narrow ? 6 : "auto" } }),
+				yAxis: Object.assign({ type: "value", scale: true }, AX, { axisLabel: { color: T.mut, formatter: "₹{value}" } }),
 				tooltip: Object.assign({ trigger: "axis", valueFormatter: (v) => (v == null ? "–" : "₹" + FCC_N(v, 2)) }, TT),
 				series: [
 					{
@@ -658,9 +706,9 @@ class FoundryCommandCentre {
 						smooth: true,
 						connectNulls: true,
 						data: c.cost_per_kg,
-						lineStyle: { color: "#ff6a2b", width: 2.5 },
-						itemStyle: { color: "#ff6a2b" },
-						markLine: { silent: true, symbol: "none", data: [{ type: "average", name: "avg" }], lineStyle: { color: "#9aa4ae", type: "dashed" }, label: { color: "#9aa4ae", formatter: "avg ₹{c}" } },
+						lineStyle: { color: T.mol, width: 2.5 },
+						itemStyle: { color: T.mol },
+						markLine: { silent: true, symbol: "none", data: [{ type: "average", name: "avg" }], lineStyle: { color: T.mut, type: "dashed" }, label: { color: T.mut, formatter: "avg ₹{c}" } },
 					},
 				],
 			},
@@ -671,23 +719,23 @@ class FoundryCommandCentre {
 		const c7 = mk(
 			"c7",
 			{
-				legend: { data: [__("Cast kg"), __("Rejection %")], textStyle: { color: "#9aa4ae" }, right: 0, top: 0 },
-				xAxis: Object.assign({ type: "category", data: ml.map((m) => m.moulder) }, AX, { axisLabel: { color: "#9aa4ae", interval: 0, rotate: ml.length > 6 ? 30 : 0, fontSize: 11 } }),
+				legend: { data: [__("Cast kg"), __("Rejection %")], textStyle: { color: T.mut }, right: 0, top: 0 },
+				xAxis: Object.assign({ type: "category", data: ml.map((m) => m.moulder) }, AX, { axisLabel: { color: T.mut, interval: 0, rotate: ml.length > 6 ? 30 : 0, fontSize: 11 } }),
 				yAxis: [
 					Object.assign({ type: "value", name: "kg" }, AX),
-					Object.assign({ type: "value" }, AX, { axisLabel: { color: "#9aa4ae", formatter: "{value}%" }, splitLine: { show: false } }),
+					Object.assign({ type: "value" }, AX, { axisLabel: { color: T.mut, formatter: "{value}%" }, splitLine: { show: false } }),
 				],
 				grid: { left: 56, right: 48, top: 30, bottom: 56 },
 				series: [
-					{ name: __("Cast kg"), type: "bar", data: ml.map((m) => Math.round(m.kg)), itemStyle: { color: "#4da3ff", borderRadius: [3, 3, 0, 0] }, barMaxWidth: 34 },
+					{ name: __("Cast kg"), type: "bar", data: ml.map((m) => Math.round(m.kg)), itemStyle: { color: T.blue, borderRadius: [3, 3, 0, 0] }, barMaxWidth: 34 },
 					{
 						name: __("Rejection %"),
 						type: "line",
 						yAxisIndex: 1,
 						data: ml.map((m) => (m.cast ? +((m.rej / m.cast) * 100).toFixed(1) : 0)),
-						lineStyle: { color: "#f05252" },
-						itemStyle: { color: "#f05252" },
-						markLine: { silent: true, symbol: "none", data: [{ yAxis: settings.rejection_limit }], lineStyle: { color: "#f05252", type: "dotted" }, label: { color: "#f05252", formatter: __("limit") + " {c}%" } },
+						lineStyle: { color: T.red },
+						itemStyle: { color: T.red },
+						markLine: { silent: true, symbol: "none", data: [{ yAxis: settings.rejection_limit }], lineStyle: { color: T.red, type: "dotted" }, label: { color: T.red, formatter: __("limit") + " {c}%" } },
 					},
 				],
 			},
@@ -706,14 +754,14 @@ class FoundryCommandCentre {
 			"c8",
 			{
 				tooltip: Object.assign({ trigger: "item", valueFormatter: (v) => "₹" + FCC_N(v / 100000, 2) + " lakh" }, TT),
-				legend: { bottom: 0, textStyle: { color: "#9aa4ae" }, itemWidth: 10, itemHeight: 10 },
+				legend: { bottom: 0, textStyle: { color: T.mut }, itemWidth: 10, itemHeight: 10 },
 				series: [
 					{
 						type: "pie",
 						radius: ["46%", "70%"],
 						center: ["50%", "42%"],
-						itemStyle: { borderColor: "#1a2027", borderWidth: 3 },
-						label: { color: "#e9edf1", formatter: "{d}%" },
+						itemStyle: { borderColor: T.card, borderWidth: 3 },
+						label: { color: T.ink, formatter: "{d}%" },
 						data: sv.map((s, i) => ({ name: s.warehouse.replace(/ - [^-]+$/, ""), value: Math.round(s.value), itemStyle: { color: pal[i % pal.length] } })),
 					},
 				],

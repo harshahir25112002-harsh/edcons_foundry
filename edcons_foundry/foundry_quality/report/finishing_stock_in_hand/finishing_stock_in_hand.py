@@ -53,7 +53,7 @@ def execute(filters=None):
 		for r in frappe.db.sql(
 			"""select i.item_code, o.customer, sum((i.qty - i.delivered_qty) * i.conversion_factor) bal
 			from `tabSales Order Item` i join `tabSales Order` o on o.name = i.parent
-			where o.docstatus = 1 and o.status not in ('Closed','Completed') and i.item_code in %s group by i.item_code, o.customer
+			where o.docstatus = 1 and o.status not in ('Closed','Completed') and i.qty > i.delivered_qty and i.item_code in %s group by i.item_code, o.customer
 			order by bal desc""",
 			(tuple(items),),
 			as_dict=True,
@@ -61,8 +61,8 @@ def execute(filters=None):
 			cust.setdefault(r.item_code, r.customer)
 			ordered[r.item_code] = ordered.get(r.item_code, 0) + flt(r.bal)
 		for r in frappe.db.sql(
-			"""select l.item_code, l.customer from `tabFoundry Production Line` l
-			where l.item_code in %s and ifnull(l.customer, '') != '' order by l.creation desc""",
+			"""select l.item_code, l.customer from `tabFoundry Production Line` l join `tabFoundry Production Report` p on p.name = l.parent
+			where p.docstatus = 1 and l.item_code in %s and ifnull(l.customer, '') != '' order by l.creation desc""",
 			(tuple(items),),
 			as_dict=True,
 		):

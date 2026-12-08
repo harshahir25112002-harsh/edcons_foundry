@@ -45,8 +45,8 @@ def execute(filters=None):
 	stock = {}
 	for it in items:
 		stock[it] = {
-			"fg": _bal(it, s.fg_warehouse),
-			"wip": _bal(it, s.wip_cast_warehouse) + _bal(it, s.wip_uf_warehouse),
+			"fg": max(_bal(it, s.fg_warehouse), 0),
+			"wip": max(_bal(it, s.wip_cast_warehouse), 0) + max(_bal(it, s.wip_uf_warehouse), 0),
 		}
 	today = getdate(nowdate())
 	data = []

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EDCONS Foundry – User Guide with Examples</title>
+<title>EDCONS Foundry – User Guide and Test Script</title>
 <style>
 /* Print-first user manual. A4, white paper, molten-orange accent from the Command Centre. */
 @page{size:A4;margin:14mm 13mm 16mm}
@@ -65,6 +65,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stage{display:flex;gap:3px;margin:8px 0}
 .stage span{flex:1;text-align:center;font-size:8.2pt;font-weight:600;padding:4px 2px;border-radius:5px;background:#eef0f3;color:var(--mut)}
 .stage span.on{background:var(--mol);color:#fff}
+table.ts td:first-child{font-weight:700;color:var(--mol);white-space:nowrap;width:34px}
+table.ts th.ok,table.ts td.ok{width:34px}
+table.ts td.ok{background:#fff}
+table.ts td{font-size:9.2pt}
+code{font-family:Consolas,monospace;font-size:8.8pt;background:var(--soft);padding:0 3px;border-radius:3px}
 footer{font-size:8.5pt;color:var(--mut);border-top:1px solid var(--line);margin-top:18px;padding-top:6px}
 @media screen{body{background:#eceef1}.wrap{background:#fff;padding:20px 34px;margin:20px auto;border-radius:10px;box-shadow:0 2px 14px rgba(0,0,0,.08)}}
 </style>
@@ -77,7 +82,7 @@ footer{font-size:8.5pt;color:var(--mut);border-top:1px solid var(--line);margin-
  <div>
   <div class="bar"></div>
   <h1>EDCONS Foundry on ERPNext</h1>
-  <p class="sub">User guide with worked examples. Every screen in the order the work happens: what it means, who fills it, a real example entry, and what the system then does by itself.</p>
+  <p class="sub"><b>Part 1</b>, the user guide: every screen in the order the work happens, with what it means, who fills it in, a real example entry, and what the system then does by itself. <b>Part 2</b>, the line-by-line test script: exact entries to type on a test site, with the result each one must give and a box to tick.</p>
   <div class="who">
    <div><b>For</b><span>Melting, moulding, QC, finishing, stores, dispatch and maintenance staff, and the people training them.</span></div>
    <div><b>Example data</b><span>All numbers match the demo data that ships with the app, so you can open the same documents on screen.</span></div>
@@ -101,6 +106,10 @@ footer{font-size:8.5pt;color:var(--mut);border-top:1px solid var(--line);margin-
    <div><b>12</b>Maintenance and power</div>
    <div><b>13</b>Watching it all: Command Centre and reports</div>
    <div><b>14</b>Daily routine and loading the demo</div>
+   <div><b>15</b>Test script: before you start</div>
+   <div><b>16</b>Test run 1: masters, buying, order, sand</div>
+   <div><b>17</b>Test run 2: furnace to finished stock</div>
+   <div><b>18</b>Test run 3: dispatch, lab, maintenance, reports, cancel</div>
   </div>
   <p class="mut" style="margin-top:14px;font-size:9pt">App: <b>edcons_foundry</b> for ERPNext / Frappe v16 · github.com/harshahir25112002-harsh/edcons_foundry · Sheet numbers (PR 1, PR 2 …) refer to the client's existing paper/Excel forms.</p>
  </div>
@@ -218,6 +227,7 @@ footer{font-size:8.5pt;color:var(--mut);border-top:1px solid var(--line);margin-
    <tr><td>MHC-600-D400</td><td>600x600 DI D-400 Manhole Cover and Frame</td><td>Manhole Covers and Frames</td><td>Nos</td><td>✓ DI</td><td>GJS-500-7</td><td>D400</td><td class="n">85 kg</td></tr>
    <tr><td>PIG IRON</td><td>Pig Iron</td><td>Primary RM</td><td>Kg</td><td></td><td></td><td></td><td></td></tr>
   </table></div>
+  <div class="tip"><b>HSN/SAC code:</b> with India Compliance every item needs one. Foundry items get it by themselves when left empty (castings 73251000, pig iron 72011000, cast-iron scrap and DI/CI return 72041000, steel scrap 72044900, ferro-alloys 7202…, bentonite 25081010 …). A code you type is never changed.</div>
   <div class="tip"><b>Book weight matters most.</b> It turns pieces into kilograms everywhere (production FAR, rejection weight, casting value). A wrong book weight gives a wrong yield.</div>
  </div>
 
@@ -583,7 +593,7 @@ Heat results (written back to HT-2026-00012):
  <h2>Watching it all: Command Centre and reports</h2>
 
  <div class="doc"><div class="dh"><h3>Foundry Command Centre</h3><div class="tags"><span class="t-new">page</span><span class="t-auto">live</span></div></div>
-  <p>Open <b>/app/foundry-command-centre</b> (or the Foundry tile). Nothing to enter; it reads everything above.</p>
+  <p>Click the <b>EDCONS Foundry</b> icon on the desktop: it opens the <b>Foundry workspace</b>, one page with every foundry form, the 8 reports and the Command Centre. Open <b>Command Centre</b> from there (or /app/foundry-command-centre). Nothing to enter; it reads everything above. Its colours follow your theme: Light, Dark, or Automatic (the computer's own setting), and it switches the moment you change it.</p>
   <ul class="check">
    <li><b>KPI strip:</b> melt today, melt this month, yield, rejection, power, metal cost, castings in WIP, finished stock value, order balance, PM overdue / breakdowns. Each has a 14-day trend; red border = above target. Click to open the matching report.</li>
    <li><b>Plant flow:</b> the 12 stations from receiving to dispatch with today's number under each, and every live heat as a coloured chip at its stage (blue working, grey waiting, red off-grade, green done). Click a heat for its full journey; click a station for its documents.</li>
@@ -630,14 +640,129 @@ Heat results (written back to HT-2026-00012):
   <p>On a test site (not the live company):</p>
   <div class="calc">bench --site demo.local execute edcons_foundry.demo.make_demo_data</div>
   <p>or <b>Foundry Settings → Setup → Load Demo Data</b>. It creates about 9 working days of history, entered and submitted through the real screens: demo items, 3 customers, a supplier, moulders, patterns and machines; opening stock; a Purchase Order and Receipt; Sales Orders; 2 heats per day with sand, production, shot blast, inspection, finishing, spectro and meter readings; two dispatches with load test certificates and invoices; a cupola heat; all shop-floor, lab and maintenance records; and one heat still being charged today. One heat is deliberately off grade and one sand batch out of spec, so you can see the alerts.</p>
-  <p>Then follow this guide with the real documents on screen: open any heat and click <b>Heat Journey</b>.</p>
+  <p>When it finishes, a message pops up with every step and OK or FAIL; failures are also saved in <b>Error Log</b>. Then follow this guide with the real documents on screen: open any heat and click <b>Heat Journey</b>. Part 2 of this PDF is a test you type in yourself.</p>
  </div>
 
  <div class="doc"><div class="dh"><h3>Correcting a mistake</h3></div>
-  <p>Open the submitted document → <b>Cancel</b>. Everything it created (stock entries, rejections, re-melts) is cancelled with it and the heat results go back. Then <b>Amend</b>, fix and submit again. Cancel later documents first (e.g. cancel the First Line Inspection before the Production Report it came from).</p>
+  <p>Open the submitted document → <b>Cancel</b>. Everything it created (stock entries, rejections, re-melts) is cancelled with it and the heat results go back. The heat goes back to the stage its remaining documents prove (e.g. cancelling a Finishing Inspection puts it back to Inspected). Then <b>Amend</b>, fix and submit again. Cancel later documents first (e.g. cancel the First Line Inspection before the Production Report it came from).</p>
  </div>
 
- <footer>EDCONS Foundry app for ERPNext v16 · User guide with examples · Values marked as assumptions (grade limits, sand spec choice, moulder rates, melting loss, return-metal value) are to be confirmed by the client.</footer>
+</section>
+
+
+<!-- ============================ PART 2 : TEST SCRIPT -->
+<section class="chap">
+ <div class="chapno">Part 2 · Chapter 15</div>
+ <h2>Line-by-line test script: before you start</h2>
+ <p class="lead">Part 2 is a test you do with your own hands on a <b>test site</b>. Each line tells you which screen to open, exactly what to type, and what the system must do. Tick ✓ in the last column when it matches, or write what you saw. One new casting, <b>TEST-MHC-500</b> (60 kg), is followed from the furnace to the invoice, so every number can be checked exactly.</p>
+ <div class="tip"><b>How to read the tables.</b> <b>Open</b> = the screen (type its name in the search bar at the top, or click it on the Foundry workspace). <b>Enter</b> = field = value; anything not listed is left as it is. <b>Expect</b> = what you must see after saving or submitting. "Submit" means: Save, then click Submit and confirm.</div>
+
+ <h3 style="margin-top:14px">15.1 Install, desktop icon and theme</h3>
+ <table class="ts">
+  <tr><th>#</th><th>Do this</th><th>Expect</th><th class="ok">✓</th></tr>
+  <tr><td>S1</td><td>On the server:<div class="calc">cd frappe-bench
+bench get-app https://github.com/harshahir25112002-harsh/edcons_foundry
+bench --site test.local install-app edcons_foundry
+bench build --app edcons_foundry
+bench --site test.local migrate</div>(On a site that already has the app: <code>cd apps/edcons_foundry &amp;&amp; git pull</code>, then <code>bench build --app edcons_foundry</code> and <code>bench --site test.local migrate</code>.)</td><td>No error. Migrate also creates warehouses, return-metal items, grades, defects, sand specs, PM templates and the desktop icon.</td><td class="ok"></td></tr>
+  <tr><td>S2</td><td>Log in. Open the <b>desktop</b> (the home screen with app icons).</td><td>One icon <b>EDCONS Foundry</b> with the foundry logo.</td><td class="ok"></td></tr>
+  <tr><td>S3</td><td>Click the <b>EDCONS Foundry</b> icon.</td><td>The <b>Foundry</b> workspace opens: shortcuts at the top (Command Centre, Heat, Production Report, First Line Inspection, Finishing, Daily Melt and Cost, Rejection Analysis, PM Job) and cards below listing <b>every</b> foundry form and all 8 reports.</td><td class="ok"></td></tr>
+  <tr><td>S4</td><td>Avatar (top right) → <b>Toggle Theme</b> → choose <b>Light</b>, open the Command Centre; then <b>Dark</b>; then <b>Automatic</b>.</td><td>The Command Centre, its charts, the plant drawing and the heat drawer change with the theme at once, without reloading. In Automatic they follow the computer's light/dark setting.</td><td class="ok"></td></tr>
+  <tr><td>S5</td><td>Open <b>Foundry Settings</b>.</td><td>Company, the six warehouses (Raw Material Store … Finished Goods Store), DI/CI/MS/Others RETURN items filled. Melting Loss % = 5, Target kWh/MT = 620.</td><td class="ok"></td></tr>
+  <tr><td>S6</td><td>Open <b>Item</b> list, search <b>DI RETURN</b>.</td><td>Item exists. Its <b>HSN/SAC</b> = <b>72041000</b> (filled automatically; this was the "HSN/SAC Code is required" error).</td><td class="ok"></td></tr>
+ </table>
+
+ <h3 style="margin-top:14px">15.2 Load the demo data</h3>
+ <table class="ts">
+  <tr><th>#</th><th>Do this</th><th>Expect</th><th class="ok">✓</th></tr>
+  <tr><td>S7</td><td>Foundry Settings → <b>Setup</b> → <b>Load Demo Data</b> → Yes. (Or on the server: <code>bench --site test.local execute edcons_foundry.demo.make_demo_data</code>.)</td><td>"Demo data is being created in the background." After 2–3 minutes a message pops up listing every step with <b>OK</b>. If a step says FAIL, open <b>Error Log</b>: the full reason is there (send it to the developer).</td><td class="ok"></td></tr>
+  <tr><td>S8</td><td>Open the <b>Command Centre</b>.</td><td>KPIs filled, heats shown as chips on the plant drawing, 8 charts with data, the feed on the Automation tab full of entries.</td><td class="ok"></td></tr>
+  <tr><td>S9</td><td>Open <b>Foundry Heat</b> list.</td><td>About 18 submitted heats, one draft heat for today in stage <b>Charging</b>, one heat with Chemistry Status <b style="color:var(--red)">Out of Range</b> (Mg 0.025).</td><td class="ok"></td></tr>
+ </table>
+ <p class="mut">The demo needs a finished ERPNext setup wizard (company, fiscal year, default accounts). If India Compliance is installed, items get their HSN codes automatically.</p>
+</section>
+
+<section class="chap">
+ <div class="chapno">Part 2 · Chapter 16</div>
+ <h2>Test run 1: masters, buying and the order</h2>
+ <table class="ts">
+  <tr><th>#</th><th>Open · Enter</th><th>Expect</th><th class="ok">✓</th></tr>
+  <tr><td>T1</td><td><b>Item → New</b><br>Item Code = <b>TEST-MHC-500</b><br>Item Name = 500x500 DI D-400 Manhole Cover (test)<br>Item Group = Manhole Covers and Frames · Default UOM = Nos · Maintain Stock ✓<br>Foundry section: Is Casting ✓ · Casting Material = DI · Metal Grade = GJS-500-7 · Load Class = D400 · <b>Book Weight = 60</b><br>Leave HSN/SAC empty. Save.</td><td>Saves without the HSN error. <b>HSN/SAC = 73251000</b> filled by itself.</td><td class="ok"></td></tr>
+  <tr><td>T2</td><td><b>Foundry Pattern → New</b><br>Item = TEST-MHC-500 · Customer = Demo SIP Infra Projects · Pattern Material = Aluminium · Condition = Good · Casting Required = 100. Save.</td><td>Saved. Castings Made = 0, Balance = 100.</td><td class="ok"></td></tr>
+  <tr><td>T3</td><td><b>Purchase Receipt → New</b><br>Supplier = Demo Kolkata Pig Iron Co<br>Item row: Item = <b>FESIMG</b> · Accepted Qty = <b>100</b> · Rate = <b>155</b> · Accepted Warehouse = Raw Material Store<br>Submit.</td><td>Grand total ₹15,500 (plus tax if a tax template is set). <b>Stock Balance</b> report: FESIMG in Raw Material Store goes up by 100 kg. Command Centre feed: "PR received from Demo Kolkata Pig Iron Co …".</td><td class="ok"></td></tr>
+  <tr><td>T4</td><td><b>Sales Order → New</b><br>Customer = Demo SIP Infra Projects · Customer's Purchase Order = <b>TEST/PO/001</b> · Delivery Date = today + 10 days<br>Item row: TEST-MHC-500 · Qty <b>20</b> · Rate <b>7200</b> · Warehouse = Finished Goods Store<br>Submit.</td><td>Total ₹1,44,000. <b>Order Position</b> report: TEST-MHC-500 line, Ordered 20, Dispatched 0, To Cast 20, status On track.<br>Write the SO number here: ____________</td><td class="ok"></td></tr>
+ </table>
+
+ <h3 style="margin-top:14px">Sand and moulding</h3>
+ <table class="ts">
+  <tr><th>#</th><th>Open · Enter</th><th>Expect</th><th class="ok">✓</th></tr>
+  <tr><td>T5</td><td><b>Sand Mix Batch Log → New</b> · Date = today · Shift = Day<br>Batch 1: Batch No 1 · Time 09:00 · Hand/FM = FM · New Sand 50 · Used Sand 950 · Moisture <b>3.40</b> · Compactability 41 · GCS 1250 · Permeability 172<br>Batch 2: Batch No 2 · Time 10:00 · FM · New Sand 50 · Used Sand 950 · Moisture <b>4.10</b> · Compactability 43 · GCS 1180 · Permeability 168<br>Save.</td><td>Bentonite and Coal Dust filled with the standard dose. Batch 1 status <b style="color:var(--green)">OK</b>. Batch 2 status <b style="color:var(--red)">Out of Spec</b> with reason "Moisture % 4.1 &gt; 3.6".</td><td class="ok"></td></tr>
+  <tr><td>T6</td><td>Submit T5.</td><td>A <b>Stock Entry (Material Issue)</b> linked to the log takes bentonite, coal dust and 100 kg new sand out of the Raw Material Store. A notification about the out-of-spec batch (bell icon, for Quality / Manufacturing Manager).</td><td class="ok"></td></tr>
+  <tr><td>T7</td><td><b>Moulding Checklist → New</b> · Contractor = Group A · Item = TEST-MHC-500<br>Rows: 08:00 Top 5 Bottom 5 · 09:00 Top 5 Bottom 4 · 10:00 Top 2 Bottom 3. Save.</td><td>Total Top 12, Total Bottom 12, <b>Complete Moulds 12</b>.</td><td class="ok"></td></tr>
+ </table>
+</section>
+
+<section class="chap">
+ <div class="chapno">Part 2 · Chapter 17</div>
+ <h2>Test run 2: one heat from furnace to finished stock</h2>
+ <table class="ts">
+  <tr><th>#</th><th>Open · Enter</th><th>Expect</th><th class="ok">✓</th></tr>
+  <tr><td>T8</td><td><b>Foundry Heat → New</b><br>Date = today · Shift = Day · Furnace = <b>IF-1000</b> · Grade = GJS-500-7 · Material = DI<br>Charge table (Item · Type · Qty kg · Warehouse):<br>PIG IRON · Metallic · <b>300</b> · Raw Material Store<br>MS SCRAP · Metallic · <b>200</b> · Raw Material Store<br>CI SCRAP · Metallic · <b>200</b> · Raw Material Store<br>DI RETURN · Metallic · <b>300</b> · Foundry Return Yard<br>CARBURISER · Addition · 10 · FESIMG · Addition · 14 · FESI INOCULANT · Addition · 8 · FERRO MANGANESE · Addition · 3 (all Raw Material Store)<br>Start Time 10:00 · Tapping Time 11:15 · Tapping Temp 1510 · Pouring Temp first 1440, last 1385 · Units Consumed 615<br>Chemistry: C 3.62 · Si 2.48 · Mn 0.22 · P 0.03 · S 0.012 · Mg 0.044<br>Save (do <u>not</u> submit yet).</td><td>Rate and Amount fill on every charge line from stock. <b>Total Metallic 1,000 kg</b>, <b>Total Additions 35 kg</b>. Melting minutes <b>75</b>. <b>CE 4.457</b>. Chemistry Status <b style="color:var(--green)">OK</b>. kWh per MT <b>615</b>. Stage <b>Charging</b>; the heat appears on the Command Centre at the furnace.<br>Heat number: ____________</td><td class="ok"></td></tr>
+  <tr><td>T9</td><td>Check the cost on the saved heat.</td><td>Charge Cost = 14,400 + 7,600 + 6,800 + (300 × DI RETURN rate) + 600 + 2,170 + 1,120 + 285. At the default ₹41.50 that is <b>₹45,425</b>, so <b>Cost per kg ≈ ₹45.43</b>. (After the demo the DI RETURN rate can be a little different; the line's Rate column shows it.)</td><td class="ok"></td></tr>
+  <tr><td>T10</td><td>Submit the heat.</td><td>Stage → <b>Tapped</b>. A <b>Stock Entry (Material Issue)</b> for 1,035 kg (8 lines) linked to the heat. Foundry Furnace IF-1000: lining heat count +1. Command Centre feed: "Heat … tapped …".</td><td class="ok"></td></tr>
+  <tr><td>T11</td><td><b>Spectro Analysis → New</b> · Heat Type = Foundry Heat · Heat = your heat · Sample Type = Final · Grade GJS-500-7 · C 3.62 · Si 2.48 · Mn 0.22 · P 0.03 · S 0.012 · Mg 0.044. Submit.</td><td>Result <b style="color:var(--green)">Pass</b>. The heat's chemistry stays OK.</td><td class="ok"></td></tr>
+  <tr><td>T12</td><td><b>Foundry Production Report → New</b> · Date = today · Shift = Day · Material = DI<br>Line 1: Heat Type Foundry Heat · Heat = your heat · Customer = Demo SIP Infra Projects · Item = TEST-MHC-500 · Moulder = <b>Group A</b> · Nos <b>8</b> · Rejected Nos <b>1</b> · Defect = Blow Hole · Sales Order = your SO<br>Line 2: same heat, customer, item · Moulder = <b>Group B</b> · Nos <b>4</b> · Rejected 0<br>Return Metal Weighed (kg) = <b>230</b>. Save.</td><td>Book Weight 60 filled on both lines. Weight: line 1 <b>480</b>, line 2 <b>240</b>. Totals: Nos <b>12</b>, Weight <b>720 kg</b>, Rejected <b>1</b>.</td><td class="ok"></td></tr>
+  <tr><td>T13</td><td>Submit T12.</td><td><b>Stock Entry (Material Receipt)</b>: 11 × TEST-MHC-500 (7 + 4) into <b>WIP - Cast Rough</b> at about ₹45.43 × 60 ≈ ₹2,726 each, and 230 kg DI RETURN into Foundry Return Yard.<br><b>Casting Rejection</b> (stage Knockout): 1 × TEST-MHC-500, Blow Hole, Group A, 60 kg.<br>Heat: stage <b>Poured</b>; Results: <b>FAR 720</b>, <b>Yield 72.0 %</b>, Rejected 60 kg, <b>Rejection 8.33 %</b>, Melting Loss 50 kg, <b>Return Metal 230 kg</b>, Good 660 kg. Pattern: Castings Made goes up.</td><td class="ok"></td></tr>
+  <tr><td>T14</td><td><b>Shot Blast Log → New</b> · Date today · Shift Day · Machine = Shot Blasting Machine · Manpower 2 · Time From 14:00 · Time To 15:30 → click <b>Get Castings Waiting for Shot Blast</b>. Delete the rows that are not your heat. Submit.</td><td>Rows of your heat with TEST-MHC-500 and Std Wt 60; Weight = Nos × 60. Working Hours <b>1.5</b>. On submit, heat stage → <b>Shot Blasted</b>.</td><td class="ok"></td></tr>
+  <tr><td>T15</td><td><b>First Line Inspection → New</b> · Date today · Shift Day → click <b>Get Castings Pending Inspection</b>. <b>Delete every row except the two TEST-MHC-500 rows.</b><br>Row Group A: Rej. at Pouring (G) = <b>1</b> · Defect = Cold Shut<br>Row Group B: no change. Save.</td><td>Row Group A: A 0 · B 7 · D 7 · E 7 · F 0 · G 1 · I 1 · <b>J 6</b>.<br>Row Group B: A 0 · B 4 · D 4 · E 4 · I 0 · <b>J 4</b>.<br>Totals: Received 11 · Rejected 1 · Good 10 · <b>Rejection 9.09 %</b>.</td><td class="ok"></td></tr>
+  <tr><td>T16</td><td>Submit T15.</td><td><b>Stock Entry (Material Transfer)</b>: 10 × TEST-MHC-500 WIP - Cast Rough → <b>WIP - Unfinished</b>.<br><b>Casting Rejection</b> (First Line Inspection, Cold Shut, 60 kg) and its <b>Stock Entry (Repack)</b>: 1 casting out of WIP - Cast Rough, 60 kg DI RETURN into the Return Yard.<br>Alert: "First line rejection 9.1 % … above the 8 % limit".<br>Heat: stage <b>Inspected</b>, Rejected 120 kg, <b>Rejection 16.67 %</b>, Good 600 kg.</td><td class="ok"></td></tr>
+  <tr><td>T17</td><td><b>Grinding Report → New</b> · Worker Mintu Sheikh · Item TEST-MHC-500 · Job W · Pcs 8. Save.</td><td>Weight <b>480 kg</b> (8 × 60).</td><td class="ok"></td></tr>
+  <tr><td>T18</td><td><b>Finishing Inspection → New</b> · Date today · Shift Day → click <b>Get Unfinished Stock</b>. Delete every row except TEST-MHC-500.<br>On that row: Rejection (D) = 0 · <b>Finish Done (F) = 8</b> · Heat = your heat · Setting = OK. Save.</td><td>Z 0 · A 0 · B 10 · C 10 · D 0 · E 10 · F 8 · <b>G 2</b> (still unfinished) · H 0 · <b>I 8</b> (finished stock) · J 10.</td><td class="ok"></td></tr>
+  <tr><td>T19</td><td>Submit T18.</td><td><b>Stock Entry (Material Transfer)</b>: 8 × TEST-MHC-500 WIP - Unfinished → <b>Finished Goods Store</b>. Heat stage → <b>In Finished Goods</b>. Order Position: In FG 8, In Process 2, To Cast 10.</td><td class="ok"></td></tr>
+  <tr><td>T20</td><td>Open your heat → <b>Heat Journey</b>.</td><td>A timeline in order: Charged, Tapped, Poured, Rejected (knockout), Shot blasted, Inspected, Rejected (first line), Finished, each with its document link.</td><td class="ok"></td></tr>
+ </table>
+</section>
+
+<section class="chap">
+ <div class="chapno">Part 2 · Chapter 18</div>
+ <h2>Test run 3: dispatch, lab, maintenance, reports, cancel</h2>
+ <table class="ts">
+  <tr><th>#</th><th>Open · Enter</th><th>Expect</th><th class="ok">✓</th></tr>
+  <tr><td>T21</td><td><b>Load Test Report → New</b> · Ref No TEST/TC/001 · Date today · Customer Demo SIP Infra Projects · Sales Order = your SO<br>Line: Item TEST-MHC-500 · Material DI · Standard EN 124 · Load Class D400 · Applied Load 410 · Block Dia 250 · Duration 30 · Observation "No crack". Submit.</td><td>Required Load <b>400 kN</b> filled; Result <b style="color:var(--green)">Pass</b>. Print → <b>Load Test Certificate</b> shows the certificate.</td><td class="ok"></td></tr>
+  <tr><td>T22</td><td>Open your <b>Sales Order</b> → Create → <b>Delivery Note</b>. Qty = <b>5</b> · Warehouse = Finished Goods Store · <b>Foundry Heat</b> = your heat. Submit.</td><td>Delivery Note's <b>Load Test Report</b> field = TEST/TC/… (linked by itself). Heat stage → <b>Dispatched</b>. Finished Goods stock of TEST-MHC-500 = 3. Sales Order 25 % delivered. Feed: "DN dispatched to Demo SIP Infra Projects: 5 castings, 300 kg …".</td><td class="ok"></td></tr>
+  <tr><td>T23</td><td>From the Delivery Note → Create → <b>Sales Invoice</b>. Submit.</td><td>5 × 7,200 = <b>₹36,000</b> (plus GST if a tax template is set).</td><td class="ok"></td></tr>
+  <tr><td>T24</td><td><b>Tensile Test → New</b> · Heat = your heat · Bar Type Y-Block · UTS 548 · Proof 341 · Elongation 9.5 · BHN 192. Submit.<br><b>Microstructure Test → New</b> · Heat = your heat · Nodularity 86 · Nodule Count 180 · Ferrite 45 · Pearlite 55. Submit.</td><td>Both <b style="color:var(--green)">Pass</b> against GJS-500-7. Try Nodularity 70 on a copy: <b style="color:var(--red)">Fail</b> and an alert.</td><td class="ok"></td></tr>
+  <tr><td>T25</td><td><b>Breakdown Log → New</b> · Equipment = Shot Blasting Machine · Breakdown Time = today 11:00 · Details "Test: belt slipping" · Completion Time = today 12:30 · Spares: V BELT B-52 · Qty 1. Save, then Submit.</td><td>On save: a notification to Maintenance (and Production, as it is a critical machine). Downtime <b>1.5 h</b>. On submit: Stock Entry issuing 1 V belt from Consumable and Spares Store.</td><td class="ok"></td></tr>
+  <tr><td>T26</td><td><b>PM Job</b> list → open a draft job → tick <b>Done</b> on every task → Completed On = today. Submit.</td><td>Submits only when all tasks are ticked. The machine's <b>PM Plan</b>: Last Done = today and Next Due moved on (Weekly +7 days, Monthly +1 month …).</td><td class="ok"></td></tr>
+  <tr><td>T27</td><td><b>Meter Reading → New</b> · Meter = Furnace VCB · Date today · Time 22:00 · Reading = (last reading + 650). Save.</td><td>Previous Reading filled; Consumed <b>650 kWh</b>; Heats and Melted MT of today counted (demo heats of today plus yours); kWh/MT = 650 ÷ melted MT. Above 620 × 1.05 → alert.</td><td class="ok"></td></tr>
+ </table>
+
+ <h3 style="margin-top:14px">Reports (open each, set From/To to cover today)</h3>
+ <table class="ts">
+  <tr><th>#</th><th>Report</th><th>Expect</th><th class="ok">✓</th></tr>
+  <tr><td>R1</td><td>Daily Melt and Cost</td><td>Today's row includes your heat; expand it: your heat with Charge 1,000, FAR 720, Yield 72 %, cost/kg ≈ 45.43.</td><td class="ok"></td></tr>
+  <tr><td>R2</td><td>Melting Charge Summary</td><td>This month's PIG IRON, MS SCRAP, CI SCRAP, DI RETURN columns include your 300 / 200 / 200 / 300 kg. Check column empty unless a yield is impossible.</td><td class="ok"></td></tr>
+  <tr><td>R3</td><td>Rejection Analysis (Group by Defect)</td><td>Blow Hole and Cold Shut each include 1 × TEST-MHC-500 (60 kg) with metal value lost.</td><td class="ok"></td></tr>
+  <tr><td>R4</td><td>Moulder Production</td><td>Group A: TEST-MHC-500 8 pcs, 480 kg; Group B: 4 pcs, 240 kg; amount payable at ₹6.50/kg.</td><td class="ok"></td></tr>
+  <tr><td>R5</td><td>Order Position</td><td>TEST line: Ordered 20 · Dispatched 5 · In FG 3 · In Process 2 · To Cast 10.</td><td class="ok"></td></tr>
+  <tr><td>R6</td><td>Finishing Stock in Hand</td><td>Demo SIP Infra Projects → TEST-MHC-500: Unfinished 2, Finished 3.</td><td class="ok"></td></tr>
+  <tr><td>R7</td><td>Power Consumption</td><td>Today's Furnace VCB row with 650 kWh and kWh/MT against the 620 target.</td><td class="ok"></td></tr>
+  <tr><td>R8</td><td>PM Plan vs Performed</td><td>The machine of T26 shows the job as done; compliance % rises.</td><td class="ok"></td></tr>
+  <tr><td>R9</td><td>Command Centre</td><td>Your heat chip at Dispatch (green). Melt today includes 1 t more. Automation tab counts today's rules; feed shows every step above.</td><td class="ok"></td></tr>
+ </table>
+
+ <h3 style="margin-top:14px">Cancel test (undo works)</h3>
+ <table class="ts">
+  <tr><th>#</th><th>Do this</th><th>Expect</th><th class="ok">✓</th></tr>
+  <tr><td>X1</td><td>Cancel the Sales Invoice (T23), then the Delivery Note (T22).</td><td>Heat stage back to <b>In Finished Goods</b>. Finished Goods stock of TEST-MHC-500 back to 8. Sales Order 0 % delivered.</td><td class="ok"></td></tr>
+  <tr><td>X2</td><td>Cancel the Finishing Inspection (T18).</td><td>Its Stock Entry is cancelled: 8 pieces back in WIP - Unfinished. Heat stage back to <b>Inspected</b>.</td><td class="ok"></td></tr>
+  <tr><td>X3</td><td>Try to cancel the Foundry Heat while the Production Report is still submitted.</td><td>Refused, because later documents still use the heat. Cancel later documents first (this order is on purpose).</td><td class="ok"></td></tr>
+ </table>
+
+ <div class="doc" style="margin-top:14px"><div class="dh"><h3>If something does not match</h3></div>
+  <p>Write the test number (e.g. T13), what you entered and what you saw. Take a screenshot. If there was an error message, open <b>Error Log</b> (search bar) and copy the latest entry. Send these to the developer; each test number points to one exact piece of the app.</p>
+ </div>
+ <footer>EDCONS Foundry app for ERPNext v16 · User guide and line-by-line test script · Values marked as assumptions (grade limits, sand spec choice, moulder rates, melting loss, return-metal value, HSN codes) are to be confirmed by the client.</footer>
 </section>
 
 </div>
