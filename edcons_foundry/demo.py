@@ -73,14 +73,16 @@ LOG = []
 
 def make_demo_data(force=0, notify_user=None):
 	LOG.clear()
-	if frappe.db.count("Foundry Heat") and not cint(force):
-		msg = "Foundry Heats already exist on this site; demo data not loaded. Use force=1 to add more anyway."
+	# a finished demo has production reports; a half-finished run (only heats) may be run again
+	if frappe.db.count("Foundry Production Report", {"docstatus": 1}) and not cint(force):
+		msg = "Demo data (or real production) already exists on this site; demo data not loaded. Use force=1 to add more anyway."
 		print(msg)
 		if notify_user:
 			frappe.publish_realtime("msgprint", msg, user=notify_user)
 		return
 	frappe.flags.in_demo = True
-	ctx = frappe._dict()
+	# frappe._dict returns None for a missing key, so every shared dict starts empty here
+	ctx = frappe._dict(heats={}, so={}, assets={}, customers={})
 	step("Masters from install", run_setup)
 	ctx.s = frappe.get_doc("Foundry Settings")
 	if not ctx.s.company:
@@ -290,7 +292,8 @@ def sales_orders(ctx, d):
 # ------------------------------------------------------------------ daily flow
 def day_heats(ctx, d, i, last):
 	s = ctx.s
-	ctx.heats = getattr(ctx, "heats", {})
+	if ctx.heats is None:
+		ctx.heats = {}
 	ctx.heats[d] = []
 	for n, (furnace, cap) in enumerate((("IF-1000", 1000), ("IF-400", 400))):
 		f = cap / 1000.0
