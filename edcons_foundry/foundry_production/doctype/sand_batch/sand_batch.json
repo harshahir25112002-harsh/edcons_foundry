@@ -1,0 +1,129 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-09 18:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "batch_time",
+                        "new_sand_kg",
+                        "return_sand_kg",
+                        "bentonite_kg",
+                        "coal_dust_kg",
+                        "water_litre",
+                        "moisture",
+                        "compactability",
+                        "gcs",
+                        "permeability",
+                        "result",
+                        "deviation"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "batch_time",
+                       "fieldtype":  "Time",
+                       "label":  "Time",
+                       "in_list_view":  1,
+                       "columns":  1
+                   },
+                   {
+                       "fieldname":  "new_sand_kg",
+                       "fieldtype":  "Float",
+                       "label":  "New Sand (kg)",
+                       "in_list_view":  1,
+                       "columns":  1
+                   },
+                   {
+                       "fieldname":  "return_sand_kg",
+                       "fieldtype":  "Float",
+                       "label":  "Recovered Sand (kg)",
+                       "in_list_view":  1,
+                       "columns":  1
+                   },
+                   {
+                       "fieldname":  "bentonite_kg",
+                       "fieldtype":  "Float",
+                       "label":  "Bentonite (kg)",
+                       "in_list_view":  1,
+                       "columns":  1
+                   },
+                   {
+                       "fieldname":  "coal_dust_kg",
+                       "fieldtype":  "Float",
+                       "label":  "Coal Dust (kg)",
+                       "columns":  1
+                   },
+                   {
+                       "fieldname":  "water_litre",
+                       "fieldtype":  "Float",
+                       "label":  "Water (L)",
+                       "columns":  1
+                   },
+                   {
+                       "fieldname":  "moisture",
+                       "fieldtype":  "Float",
+                       "label":  "Moisture %",
+                       "in_list_view":  1,
+                       "columns":  1,
+                       "precision":  "2"
+                   },
+                   {
+                       "fieldname":  "compactability",
+                       "fieldtype":  "Float",
+                       "label":  "Compactability %",
+                       "in_list_view":  1,
+                       "columns":  1
+                   },
+                   {
+                       "fieldname":  "gcs",
+                       "fieldtype":  "Float",
+                       "label":  "GCS",
+                       "in_list_view":  1,
+                       "columns":  1
+                   },
+                   {
+                       "fieldname":  "permeability",
+                       "fieldtype":  "Float",
+                       "label":  "Permeability",
+                       "columns":  1
+                   },
+                   {
+                       "fieldname":  "result",
+                       "fieldtype":  "Select",
+                       "label":  "Result",
+                       "options":  "\nOK\nNot OK",
+                       "read_only":  1,
+                       "in_list_view":  1,
+                       "columns":  1
+                   },
+                   {
+                       "fieldname":  "deviation",
+                       "fieldtype":  "Data",
+                       "label":  "Out of Range",
+                       "read_only":  1
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-09 18:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Production",
+    "name":  "Sand Batch",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "modified",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  0,
+    "istable":  1,
+    "editable_grid":  1,
+    "permissions":  [
+
+                    ]
+}

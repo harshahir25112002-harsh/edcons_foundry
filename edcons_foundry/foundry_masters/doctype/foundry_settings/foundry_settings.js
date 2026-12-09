@@ -4,7 +4,7 @@
 frappe.ui.form.on("Foundry Settings", {
 	refresh(frm) {
 		frm.add_custom_button(__("Create Missing Masters"), () => {
-			frappe.call({ method: "edcons_foundry.install.run_setup", freeze: true, freeze_message: __("Creating warehouses, items and masters...") }).then((r) => {
+			frappe.call({ method: "edcons_foundry.install.run_setup", freeze: true, freeze_message: __("Creating stores, items and masters...") }).then((r) => {
 				frappe.show_alert({ message: r.message, indicator: "green" });
 				frm.reload_doc();
 			});
@@ -15,14 +15,12 @@ frappe.ui.form.on("Foundry Settings", {
 				__("Load Demo Data"),
 				() =>
 					frappe.confirm(
-						__("Create about 9 days of sample heats, production, inspections, dispatches and maintenance? Use this on a test site only."),
+						__("Create sample orders, heats, lots, dispatches and invoices that follow the whole flow? Use this on a test site only."),
 						() => frappe.call("edcons_foundry.demo.enqueue_demo").then((r) => frappe.msgprint(r.message))
 					),
 				__("Setup")
 			);
 		}
-		frm.set_intro(
-			__("Warehouses, return-metal items, grades, sand specs, defects and PM templates are created automatically. Change anything here; setup never overwrites your values.")
-		);
+		frm.set_intro(__("Stores, liquid metal and return metal items, grades and defects are created for you. Change anything here; setup never overwrites your values."));
 	},
 });

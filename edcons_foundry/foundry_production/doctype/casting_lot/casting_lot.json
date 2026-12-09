@@ -1,0 +1,590 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-09 18:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "status",
+                        "next_step",
+                        "column_break_1",
+                        "heat",
+                        "posting_date",
+                        "column_break_2",
+                        "work_order",
+                        "sales_order",
+                        "section_break_1",
+                        "customer",
+                        "item_code",
+                        "item_name",
+                        "column_break_3",
+                        "marking",
+                        "pattern",
+                        "grade",
+                        "column_break_4",
+                        "book_weight",
+                        "load_class",
+                        "section_break_2",
+                        "moulds_poured",
+                        "castings_expected",
+                        "pour_weight",
+                        "column_break_5",
+                        "pour_temp",
+                        "pour_ok",
+                        "column_break_6",
+                        "runner_riser_kg",
+                        "section_break_3",
+                        "operations",
+                        "section_break_4",
+                        "tensile_result",
+                        "load_test_required",
+                        "required_load_kn",
+                        "applied_load_kn",
+                        "load_test_result",
+                        "ncr",
+                        "column_break_7",
+                        "visual_ok",
+                        "dimension_ok",
+                        "marking_ok",
+                        "column_break_8",
+                        "final_qty",
+                        "approved_qty",
+                        "final_rejected",
+                        "final_defect",
+                        "final_disposition",
+                        "final_approved_by",
+                        "final_approved_on",
+                        "section_break_5",
+                        "packed_qty",
+                        "packages",
+                        "column_break_9",
+                        "dispatched_qty",
+                        "balance_qty",
+                        "section_break_6",
+                        "metal_cost",
+                        "labour_cost",
+                        "column_break_10",
+                        "total_cost",
+                        "cost_per_piece",
+                        "column_break_11",
+                        "labour_verified",
+                        "verified_by"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "status",
+                       "fieldtype":  "Select",
+                       "label":  "Status",
+                       "options":  "Poured\nShaken Out\nIn Finishing\nFinal QC\nApproved\nBlocked\nPacked\nDispatched",
+                       "read_only":  1,
+                       "in_list_view":  1,
+                       "in_standard_filter":  1,
+                       "bold":  1,
+                       "default":  "Poured"
+                   },
+                   {
+                       "fieldname":  "next_step",
+                       "fieldtype":  "Data",
+                       "label":  "Next Step",
+                       "read_only":  1,
+                       "bold":  1
+                   },
+                   {
+                       "fieldname":  "column_break_1",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "heat",
+                       "fieldtype":  "Link",
+                       "label":  "Heat",
+                       "options":  "Foundry Heat",
+                       "read_only":  1,
+                       "in_list_view":  1,
+                       "in_standard_filter":  1
+                   },
+                   {
+                       "fieldname":  "posting_date",
+                       "fieldtype":  "Date",
+                       "label":  "Poured On",
+                       "read_only":  1,
+                       "in_standard_filter":  1
+                   },
+                   {
+                       "fieldname":  "column_break_2",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "work_order",
+                       "fieldtype":  "Link",
+                       "label":  "Work Order",
+                       "options":  "Work Order",
+                       "read_only":  1,
+                       "in_standard_filter":  1
+                   },
+                   {
+                       "fieldname":  "sales_order",
+                       "fieldtype":  "Link",
+                       "label":  "Sales Order",
+                       "options":  "Sales Order",
+                       "read_only":  1,
+                       "in_standard_filter":  1
+                   },
+                   {
+                       "fieldname":  "section_break_1",
+                       "fieldtype":  "Section Break",
+                       "label":  "Casting"
+                   },
+                   {
+                       "fieldname":  "customer",
+                       "fieldtype":  "Link",
+                       "label":  "Customer",
+                       "options":  "Customer",
+                       "read_only":  1,
+                       "in_list_view":  1,
+                       "in_standard_filter":  1
+                   },
+                   {
+                       "fieldname":  "item_code",
+                       "fieldtype":  "Link",
+                       "label":  "Casting",
+                       "options":  "Item",
+                       "read_only":  1,
+                       "in_list_view":  1,
+                       "in_standard_filter":  1
+                   },
+                   {
+                       "fieldname":  "item_name",
+                       "fieldtype":  "Data",
+                       "label":  "Item Name",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "column_break_3",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "marking",
+                       "fieldtype":  "Data",
+                       "label":  "Marking",
+                       "read_only":  1,
+                       "in_standard_filter":  1
+                   },
+                   {
+                       "fieldname":  "pattern",
+                       "fieldtype":  "Link",
+                       "label":  "Pattern",
+                       "options":  "Foundry Pattern",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "grade",
+                       "fieldtype":  "Link",
+                       "label":  "Grade",
+                       "options":  "Metal Grade",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "column_break_4",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "book_weight",
+                       "fieldtype":  "Float",
+                       "label":  "Weight per Casting (kg)",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "load_class",
+                       "fieldtype":  "Data",
+                       "label":  "Load Class",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "section_break_2",
+                       "fieldtype":  "Section Break",
+                       "label":  "Pouring and Shakeout"
+                   },
+                   {
+                       "fieldname":  "moulds_poured",
+                       "fieldtype":  "Int",
+                       "label":  "Moulds Poured",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "castings_expected",
+                       "fieldtype":  "Int",
+                       "label":  "Castings Expected",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "pour_weight",
+                       "fieldtype":  "Float",
+                       "label":  "Metal Poured (kg)",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "column_break_5",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "pour_temp",
+                       "fieldtype":  "Float",
+                       "label":  "Pouring Temp (°C)",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "pour_ok",
+                       "fieldtype":  "Check",
+                       "label":  "Pouring OK",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "column_break_6",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "runner_riser_kg",
+                       "fieldtype":  "Float",
+                       "label":  "Runner / Riser Weight (kg)",
+                       "description":  "Weigh at shakeout. Goes back to the Return Yard for remelting."
+                   },
+                   {
+                       "fieldname":  "section_break_3",
+                       "fieldtype":  "Section Break",
+                       "label":  "Steps (approve one by one from the top; a step opens only after the one above is approved)"
+                   },
+                   {
+                       "fieldname":  "operations",
+                       "fieldtype":  "Table",
+                       "label":  "Steps",
+                       "options":  "Lot Operation"
+                   },
+                   {
+                       "fieldname":  "section_break_4",
+                       "fieldtype":  "Section Break",
+                       "label":  "Final Testing and QC"
+                   },
+                   {
+                       "fieldname":  "tensile_result",
+                       "fieldtype":  "Select",
+                       "label":  "Tensile (test bar)",
+                       "options":  "Pending\nPass\nFail",
+                       "read_only":  1,
+                       "fetch_from":  "heat.tensile_result",
+                       "fetch_if_empty":  0
+                   },
+                   {
+                       "fieldname":  "load_test_required",
+                       "fieldtype":  "Check",
+                       "label":  "Load Test Required",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "required_load_kn",
+                       "fieldtype":  "Float",
+                       "label":  "Required Load (kN)",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "applied_load_kn",
+                       "fieldtype":  "Float",
+                       "label":  "Applied Load (kN)",
+                       "depends_on":  "load_test_required"
+                   },
+                   {
+                       "fieldname":  "load_test_result",
+                       "fieldtype":  "Select",
+                       "label":  "Load Test Result",
+                       "options":  "\nPass\nFail",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "ncr",
+                       "fieldtype":  "Link",
+                       "label":  "NCR (Non Conformance)",
+                       "options":  "Non Conformance",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "column_break_7",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "visual_ok",
+                       "fieldtype":  "Check",
+                       "label":  "Visual OK"
+                   },
+                   {
+                       "fieldname":  "dimension_ok",
+                       "fieldtype":  "Check",
+                       "label":  "Dimensions OK"
+                   },
+                   {
+                       "fieldname":  "marking_ok",
+                       "fieldtype":  "Check",
+                       "label":  "Marking OK"
+                   },
+                   {
+                       "fieldname":  "column_break_8",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "final_qty",
+                       "fieldtype":  "Int",
+                       "label":  "Castings at Final QC",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "approved_qty",
+                       "fieldtype":  "Int",
+                       "label":  "Approved Qty",
+                       "bold":  1
+                   },
+                   {
+                       "fieldname":  "final_rejected",
+                       "fieldtype":  "Int",
+                       "label":  "Final Rejected",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "final_defect",
+                       "fieldtype":  "Link",
+                       "label":  "Final Reject Defect",
+                       "options":  "Casting Defect"
+                   },
+                   {
+                       "fieldname":  "final_disposition",
+                       "fieldtype":  "Select",
+                       "label":  "Final Reject Goes To",
+                       "options":  "Remelt\nScrap\nDispose",
+                       "default":  "Remelt"
+                   },
+                   {
+                       "fieldname":  "final_approved_by",
+                       "fieldtype":  "Link",
+                       "label":  "Final Approved By",
+                       "options":  "User",
+                       "read_only":  1,
+                       "no_copy":  1
+                   },
+                   {
+                       "fieldname":  "final_approved_on",
+                       "fieldtype":  "Datetime",
+                       "label":  "Final Approved On",
+                       "read_only":  1,
+                       "no_copy":  1
+                   },
+                   {
+                       "fieldname":  "section_break_5",
+                       "fieldtype":  "Section Break",
+                       "label":  "Packing and Dispatch"
+                   },
+                   {
+                       "fieldname":  "packed_qty",
+                       "fieldtype":  "Int",
+                       "label":  "Packed Qty"
+                   },
+                   {
+                       "fieldname":  "packages",
+                       "fieldtype":  "Int",
+                       "label":  "No. of Packages / Bins"
+                   },
+                   {
+                       "fieldname":  "column_break_9",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "dispatched_qty",
+                       "fieldtype":  "Int",
+                       "label":  "Dispatched Qty",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "balance_qty",
+                       "fieldtype":  "Int",
+                       "label":  "Ready to Dispatch",
+                       "read_only":  1,
+                       "bold":  1
+                   },
+                   {
+                       "fieldname":  "section_break_6",
+                       "fieldtype":  "Section Break",
+                       "label":  "Cost"
+                   },
+                   {
+                       "fieldname":  "metal_cost",
+                       "fieldtype":  "Currency",
+                       "label":  "Metal Cost",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "labour_cost",
+                       "fieldtype":  "Currency",
+                       "label":  "Labour Cost",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "column_break_10",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "total_cost",
+                       "fieldtype":  "Currency",
+                       "label":  "Total Cost",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "cost_per_piece",
+                       "fieldtype":  "Currency",
+                       "label":  "Cost per Good Casting",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "column_break_11",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "labour_verified",
+                       "fieldtype":  "Check",
+                       "label":  "Labour Verified",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "verified_by",
+                       "fieldtype":  "Link",
+                       "label":  "Verified By",
+                       "options":  "User",
+                       "read_only":  1
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-09 18:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Production",
+    "name":  "Casting Lot",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "modified",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  1,
+    "permissions":  [
+                        {
+                            "role":  "System Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  1,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Foundry Supervisor",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Manufacturing Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Quality Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Manufacturing User",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1
+                        },
+                        {
+                            "role":  "Stock User",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        },
+                        {
+                            "role":  "Stock Manager",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        },
+                        {
+                            "role":  "Sales User",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        },
+                        {
+                            "role":  "Accounts User",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        }
+                    ],
+    "title_field":  "item_code",
+    "search_fields":  "heat,work_order,customer,item_code,status"
+}

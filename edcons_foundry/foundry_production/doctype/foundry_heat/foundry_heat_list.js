@@ -1,26 +1,25 @@
-const FOUNDRY_STAGE_COLOUR = {
+const FOUNDRY_HEAT_COLOUR = {
 	Charging: "orange",
-	Tapped: "yellow",
-	Poured: "blue",
-	"Shot Blasted": "gray",
-	Inspected: "purple",
-	"In Finished Goods": "green",
-	Dispatched: "darkgrey",
+	"QC Pending": "yellow",
+	"QC Rejected": "red",
+	"QC Approved": "blue",
+	Poured: "purple",
+	Closed: "green",
+	Cancelled: "red",
 };
 
 frappe.listview_settings["Foundry Heat"] = {
-	add_fields: ["stage", "chemistry_status", "yield_pct"],
+	add_fields: ["status", "qc_status", "yield_pct", "tensile_result"],
 	get_indicator(doc) {
 		if (doc.docstatus === 2) return [__("Cancelled"), "red", "docstatus,=,2"];
-		if (doc.chemistry_status === "Out of Range" && doc.docstatus === 1) return [__("Off grade"), "red", "chemistry_status,=,Out of Range"];
-		const s = doc.stage || "Charging";
-		return [__(s), FOUNDRY_STAGE_COLOUR[s] || "gray", "stage,=," + s];
+		if (doc.tensile_result === "Fail") return [__("Tensile failed"), "red", "tensile_result,=,Fail"];
+		const s = doc.status || "Charging";
+		return [__(s), FOUNDRY_HEAT_COLOUR[s] || "gray", "status,=," + s];
 	},
 	formatters: {
 		yield_pct(value) {
 			if (!value) return "";
-			const bad = value > 100 || value < 60;
-			return `<span style="font-weight:600;color:${bad ? "var(--red-600)" : "inherit"}">${format_number(value, null, 1)} %</span>`;
+			return `<span style="font-weight:600">${format_number(value, null, 1)} %</span>`;
 		},
 	},
 	onload(listview) {

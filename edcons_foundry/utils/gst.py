@@ -1,7 +1,7 @@
 """HSN codes for foundry items.
 
 India Compliance refuses to save an Item without a valid HSN/SAC code ("HSN/SAC Code is required").
-Items this app creates (return metal, demo items) and items staff add for the foundry get a
+Items this app creates (liquid and return metal, scrap, pattern and labour charges, demo items) and items staff add for the foundry get a
 correct 8-digit code here, before India Compliance checks. A code someone has entered is never
 changed. Codes are the usual ones for these goods [ASSUMED – confirm with the client's accountant].
 """
@@ -29,10 +29,17 @@ HSN_DESCRIPTIONS = {
 	"38249900": "Foundry chemicals and binders",
 	"68042210": "Grinding wheels",
 	"39232990": "Plastic packing material",
+	"84803000": "Moulding patterns",
+	"998898": "Other manufacturing services (contract labour)",
 }
 
 # exact item codes first (the app's own and the demo items)
 HSN_BY_ITEM = {
+	"LIQUID METAL DI": "72011000",
+	"LIQUID METAL CI": "72011000",
+	"FOUNDRY SCRAP": "72041000",
+	"PATTERN CHARGES": "84803000",
+	"LABOUR CHARGES": "998898",
 	"DI RETURN": "72041000",
 	"CI RETURN": "72041000",
 	"MS RETURN": "72044900",
@@ -64,6 +71,9 @@ HSN_BY_GROUP = {
 	"Street Furniture": "73251000",
 	"Export Castings": "73251000",
 	"Foundry Return": "72041000",
+	"Liquid Metal": "72011000",
+	"Foundry Consumables": "38249900",
+	"Foundry Services": "998898",
 	"Scrap and Rejection": "72041000",
 	"Primary RM": "72011000",
 	"Ferro Alloys": "72029990",

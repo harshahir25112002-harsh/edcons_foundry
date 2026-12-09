@@ -1,46 +1,63 @@
 # EDCONS Foundry
 
-Foundry management for **ERPNext v16**, built for EDCONS (MKS) Castings Pvt Ltd (ductile and grey iron castings).
+A lean foundry flow for **ERPNext v16**, built for EDCONS (MKS) Castings (ductile and grey iron castings).
 
-Standard ERPNext runs buying, stock, selling and accounts. This app adds the foundry floor on top and links into it: every foundry document posts its own Stock Entries, so stock and costing stay right without anyone keying them in twice.
+Standard ERPNext does buying, selling, stock, quality inspection, NCR, payroll and accounts. This app adds only what ERPNext does not have: **8 foundry screens** (16 doctypes counting their tables and the activity log, down from 63 in v1). Every screen opens the next one, and every foundry document posts its own Stock Entries.
+
+```
+Material Request (auto) → Purchase Order → Purchase Receipt + QC (accept / reject) → Purchase Invoice → Payment
+Sales Order (marking A/B/C, customer metal) → pattern reserved or requested → customer metal receipt + QC
+  → Plan Production (foundry check) → Work Orders (made for you)
+  → Sand Preparation + Moulding Entry (mould inspection, labour)
+  → Foundry Heat: charge → melt → spectro / Heat QC (alloy + retest) → pour → Casting Lots (made for you)
+  → Casting Lot: shakeout → finishing steps → test bar + load test + final QC → pack (QR labels)
+  → Delivery Note (lots picked) → Sales Invoice (+ pattern cost − customer metal) → Payment
+  → Labour Register → contractor bills / Additional Salary · nightly heat closing · profitability
+```
 
 ## Install
 
 ```bash
 cd frappe-bench
-bench get-app /path/to/edcons_foundry        # or the git URL
+bench get-app https://github.com/harshahir25112002-harsh/edcons_foundry
 bench --site yoursite install-app edcons_foundry
-bench build --app edcons_foundry             # bundles ECharts for the Command Centre
 bench --site yoursite migrate
 ```
 
-ERPNext must be installed first. When it is installed and the setup wizard has been completed, the app creates the following by itself:
+ERPNext must be installed first; HRMS is optional (needed only to pay employees' piece rates through payroll). When the setup wizard is done, the app creates by itself:
 
-- **Warehouses:** Raw Material Store, Consumable and Spares Store, Foundry Return Yard, WIP - Cast Rough, WIP - Unfinished, Finished Goods Store
-- **Return-metal items:** DI / CI / MS / Others RETURN
-- **Item groups:** a cleaned version of the groups in the client's Tally export
-- **Metal grades:** GJS-500-7, GJS-400-15 and FG 260, with chemistry, mechanical and temperature limits [ASSUMED values; QA to confirm]
-- **Furnaces:** IF-1000, IF-400 and Cupola
-- **Casting defects:** 25 standard defects
-- **Sand specifications:** PR 46 and PR 32 limits
-- **Inoculation chart:** PR 47
-- **Checklist templates:**
-  - the FM daily checklist (PR 31)
-  - a preventive-maintenance template for each of the 21 machines in PR 24, with the client's own tasks
+- **Stores:** Raw Material Store, Rejected Material Store, Customer Material Store (group), Melting Shop, WIP - Castings, Finished Goods Store, Foundry Return Yard
+- **Items:** LIQUID METAL DI / CI, DI / CI RETURN, FOUNDRY SCRAP, NEW SAND, BENTONITE, COAL DUST, PATTERN CHARGES, LABOUR CHARGES (with HSN / SAC codes [ASSUMED])
+- **Furnaces:** Workstations IF-1000, IF-400, Cupola (ticked Is Furnace)
+- **Metal grades** GJS-500-7, GJS-400-15, FG 260 and **25 casting defects** [ASSUMED limits; QA to confirm]
+- **Labour rates** per job (piece / kg / hour / day) [ASSUMED rates]
+- the role **Foundry Supervisor**, the Quality Procedure for load-test NCRs and, with HRMS, the salary component **Foundry Piece Rate**
+- one desktop icon, **EDCONS Foundry**, opening the Foundry workspace
 
-It also:
+On first install it also turns on ERPNext auto re-order and allows 20% over-production on Work Orders [ASSUMED]. If the company did not exist yet, open **Foundry Settings → Create Missing Masters** (safe to repeat).
 
-- adds one desktop icon, **EDCONS Foundry**, which opens the Foundry workspace (every form, report and the Command Centre on one page). The duplicate icon Frappe v16 generates for the workspace is hidden.
-- fills a missing **HSN/SAC code** on foundry items, which India Compliance requires (castings 73251000, pig iron 72011000, CI/DI return 72041000, and so on) [ASSUMED; confirm with the accountant]. The same hook runs whenever an item is saved. A code someone has entered is never changed.
+### Upgrading from v1 (63 doctypes)
 
-If the company did not exist yet at install time, open **Foundry Settings → Create Missing Masters**. That runs the same setup again, and it is safe to repeat.
+`bench migrate` removes the old doctypes, reports, print formats, pages and custom fields. Data tables of removed doctypes stay in the database. v1 is kept at the git tag `v1-full-63-doctypes`.
 
-## User guide
+## Screens
 
-[docs/EDCONS_Foundry_User_Guide_and_Test_Script.pdf](docs/EDCONS_Foundry_User_Guide_and_Test_Script.pdf):
+| Screen | For |
+|---|---|
+| Foundry Settings | stores, items, standards, quality rules, sand limits, labour rates |
+| Metal Grade, Casting Defect | grade limits; defect list |
+| Foundry Pattern | pattern register: reserved / requested, cost recovery, castings made |
+| Sand Preparation | sand batches of a shift with QC; issues new sand and additives |
+| Moulding Entry | moulds made / rejected per Work Order, moulder, labour |
+| Foundry Heat | charge, melting, spectro + Heat QC, pouring, test bar, heat closing |
+| Casting Lot | heat × Work Order: shakeout, finishing, final testing, packing, dispatch, cost |
 
-- **Part 1, user guide:** every screen in flow order, with its meaning and a worked example that matches the demo data.
-- **Part 2, test script:** exact entries to type on a test site (one casting from the furnace to the invoice, then lab, maintenance, reports and cancelling), each with the result it must give.
+Reports: **Lot Tracker, Heat Yield and Variance, Foundry Profitability, Rejection Analysis, Labour Register**. Print formats: **Casting Lot Label** (bin tag / packing label with QR) and **Casting Lot Certificate**. The **Foundry Command Centre** page shows the whole flow with live counts; each card opens its list.
+
+## Guides
+
+- [docs/EDCONS_Foundry_Simple_Guide_Purchase_to_Sales.pdf](docs/EDCONS_Foundry_Simple_Guide_Purchase_to_Sales.pdf): every step in order, in simple English: what to enter, what the system does, who does what, and the messages that stop you.
+- [docs/EDCONS_Foundry_Standard_vs_Custom_Doctypes.pdf](docs/EDCONS_Foundry_Standard_vs_Custom_Doctypes.pdf): which screens are standard ERPNext and which are ours, and what replaced the v1 doctypes.
 
 ## Demo data (test site only)
 
@@ -48,100 +65,21 @@ If the company did not exist yet at install time, open **Foundry Settings → Cr
 bench --site demo.local execute edcons_foundry.demo.make_demo_data
 ```
 
-You can also use **Foundry Settings → Setup → Load Demo Data**, which runs in the background and pops up the OK/FAIL list when it is done. Failed steps are also saved in Error Log.
+Or **Foundry Settings → Setup → Load Demo Data**, which runs in the background and pops up the OK / FAIL list (failures also go to Error Log). The demo walks the whole flow:
 
-The demo creates about 9 working days of history. It enters and submits each document as a user would, so every automation really runs. It creates:
+- pig iron bought with incoming QC (200 kg rejected)
+- three Sales Orders: markings A/B, a customer who sends his own metal, and a casting with no pattern (pattern request → made → reserved)
+- Plan Production → Work Orders, then sand, moulding, and five heats over three days (one fails the first spectro test, gets Fe-Si and passes)
+- lots through shakeout, finishing (remelt / scrap rejects), test bar and final QC; one load test fails (lot blocked + NCR)
+- packing, Delivery Notes with lots picked, Sales Invoices with pattern charges and the customer metal adjustment
+- labour verified and paid through contractor bills; one heat left waiting for QC
 
-- **Masters:** demo items (raw materials and 5 castings), 3 customers, a supplier, moulders, patterns and machines
-- **Opening stock**
-- **Buying:** Purchase Order → Purchase Receipt for pig iron, and a Material Request
-- **Sales:** Sales Orders
-- **Each day:**
-  - 2 induction heats
-  - sand mix log
-  - production report
-  - shot blast
-  - first line inspection
-  - finishing
-  - spectro
-  - meter reading
-- **Dispatch:** two dispatches with a Load Test Certificate, Delivery Note and Sales Invoice
-- **One-off records:**
-  - a cupola heat
-  - moulding, hand moulding, labour, pouring, weight, grinding and visual records
-  - tensile, microstructure, sand test, pattern inspection and calibration
-  - PM plans and jobs
-  - a breakdown with spares
-  - daily checklist
-  - weekly maintenance book
-  - shot blast wear log
-- **Today:** one heat is still being charged (draft), so the Command Centre shows work in progress.
+## Scheduled jobs
 
-The script prints OK or FAIL for each step; a failed step does not stop the rest. It will not run twice unless you pass `force=1`. Do not load it on the live company site.
+- **Nightly:** heat yield and variance are refreshed; a heat closes when all its lots have passed final QC.
+- **22:00:** daily summary e-mail (recipients in Foundry Settings).
+- **Weekly:** rejection alert by worker, step and defect above the alert %.
 
-## Flow and what happens automatically
+## License
 
-| You submit | The system does |
-|---|---|
-| **Foundry Heat** (charge, temperatures, chemistry) | Issues the charge from the RM Store. Sets the metal cost per kg. Checks chemistry and temperature against the grade and alerts QC if they are off. Moves the furnace lining count on. |
-| **Foundry Production Report** (item, moulder and nos per heat) | Receives good castings into WIP-Cast, valued at heat cost/kg × book weight. Receives runners and risers into the Return Yard. Records knockout rejections. Writes FAR, yield, rejection and return metal back to each heat. Updates the pattern count. |
-| **Shot Blast Log** (*Get Castings Waiting*) | Moves the heats to *Shot Blasted*. |
-| **First Line Inspection** (*Get Castings Pending*; the A–J columns calculate themselves) | Transfers good pieces WIP-Cast → WIP-Unfinished. Books rejections. Raises an alert when rejection is over the limit. |
-| **Finishing Inspection** (*Get Unfinished Stock*; the Z, A–J columns calculate themselves) | Transfers finished pieces to Finished Goods. Books rejections. |
-| **Casting Rejection** (created for you by the documents above) | Converts the rejected pieces into return metal (Repack), so they go back into the next charge. |
-| **Delivery Note** (standard) | Marks the heats *Dispatched* and links the Load Test certificate. |
-| **Sand Mix Batch Log** | Checks each batch against PR 46 / PR 32. Issues bentonite, coal dust and new sand. Alerts when batches are out of spec. |
-| **Spectro / Microstructure / Tensile** | Copies the chemistry to the heat and checks pass/fail against the grade. |
-| **Meter Reading** | Takes the previous reading and counts the heats of the day to give kWh per tonne, then alerts above the target. |
-| **Breakdown Log** | Raises an alert at once. Works out downtime and issues the spares. |
-| **PM Plan** | Each day, PM Jobs are created when tasks fall due. Jobs not done are marked overdue. |
-
-Scheduled jobs also run on their own:
-
-- calibration reminders
-- a weekly moulder-rejection alert
-- the 22:00 day summary email (recipients are set in Foundry Settings)
-
-Cancelling any foundry document cancels everything it created, and puts the heat back on the stage its remaining documents prove.
-
-## Screens
-
-- **Foundry Command Centre** (`/app/foundry-command-centre`). It follows the desk theme (Light, Dark, or Automatic, which uses the computer's setting) and redraws as soon as the theme changes. It has these parts:
-  - a KPI strip with 14-day trends
-  - the plant flow drawing, with every live heat as a chip at its stage and a live number at each station
-  - stages bar
-  - 8 interactive charts, each of which drills into a report
-  - report cards
-  - automation rules with how many times each fired today
-  - a realtime activity feed
-- **Foundry workspace:** shortcuts and cards for every document and report.
-- **Reports:**
-  - Daily Melt and Cost (days expand into heats)
-  - Melting Charge Summary (PR 9; flags impossible yields)
-  - Rejection Analysis (any grouping, with a Pareto chart and the value lost)
-  - Moulder Production (with the amount payable)
-  - Order Position (PR 8; stock allocated to the earliest due orders)
-  - Finishing Stock in Hand (PR 21)
-  - Power Consumption (PR 27/28)
-  - PM Plan vs Performed (PR 24)
-- **Print format:** Load Test Certificate (PR 33).
-
-## Roles
-
-The app uses only standard ERPNext roles:
-
-- System Manager
-- Manufacturing Manager / User
-- Quality Manager
-- Maintenance Manager / User
-- Stock Manager / User
-
-## Open points for the client
-
-These are marked `[ASSUMED]` in the design document:
-
-1. Metal grade limits
-2. Which sand specification is current (PR 46 or PR 32)
-3. Moulder billing basis and rates
-4. The melting loss %
-5. The return-metal valuation rate
+MIT

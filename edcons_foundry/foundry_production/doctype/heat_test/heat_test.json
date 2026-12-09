@@ -1,0 +1,163 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-09 18:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "test_time",
+                        "c",
+                        "si",
+                        "mn",
+                        "p",
+                        "s",
+                        "mg",
+                        "cu",
+                        "cr",
+                        "ce",
+                        "result",
+                        "deviation",
+                        "section_break_1",
+                        "alloy_item",
+                        "alloy_qty",
+                        "alloy_warehouse"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "test_time",
+                       "fieldtype":  "Time",
+                       "label":  "Time",
+                       "in_list_view":  1,
+                       "columns":  1
+                   },
+                   {
+                       "fieldname":  "c",
+                       "fieldtype":  "Float",
+                       "label":  "C",
+                       "in_list_view":  1,
+                       "columns":  1,
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "si",
+                       "fieldtype":  "Float",
+                       "label":  "Si",
+                       "in_list_view":  1,
+                       "columns":  1,
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "mn",
+                       "fieldtype":  "Float",
+                       "label":  "Mn",
+                       "in_list_view":  1,
+                       "columns":  1,
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "p",
+                       "fieldtype":  "Float",
+                       "label":  "P",
+                       "columns":  1,
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "s",
+                       "fieldtype":  "Float",
+                       "label":  "S",
+                       "columns":  1,
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "mg",
+                       "fieldtype":  "Float",
+                       "label":  "Mg",
+                       "in_list_view":  1,
+                       "columns":  1,
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "cu",
+                       "fieldtype":  "Float",
+                       "label":  "Cu",
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "cr",
+                       "fieldtype":  "Float",
+                       "label":  "Cr",
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "ce",
+                       "fieldtype":  "Float",
+                       "label":  "CE",
+                       "read_only":  1,
+                       "precision":  "3"
+                   },
+                   {
+                       "fieldname":  "result",
+                       "fieldtype":  "Select",
+                       "label":  "Result",
+                       "options":  "\nPass\nFail",
+                       "read_only":  1,
+                       "in_list_view":  1,
+                       "columns":  1
+                   },
+                   {
+                       "fieldname":  "deviation",
+                       "fieldtype":  "Small Text",
+                       "label":  "Out of Range",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "section_break_1",
+                       "fieldtype":  "Section Break",
+                       "label":  "If failed: alloy added before the next test"
+                   },
+                   {
+                       "fieldname":  "alloy_item",
+                       "fieldtype":  "Link",
+                       "label":  "Alloy Added",
+                       "options":  "Item",
+                       "in_list_view":  1,
+                       "columns":  2
+                   },
+                   {
+                       "fieldname":  "alloy_qty",
+                       "fieldtype":  "Float",
+                       "label":  "Alloy Qty (kg)",
+                       "in_list_view":  1,
+                       "columns":  1
+                   },
+                   {
+                       "fieldname":  "alloy_warehouse",
+                       "fieldtype":  "Link",
+                       "label":  "Alloy From Store",
+                       "options":  "Warehouse"
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-09 18:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Production",
+    "name":  "Heat Test",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "modified",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  0,
+    "istable":  1,
+    "editable_grid":  1,
+    "permissions":  [
+
+                    ]
+}

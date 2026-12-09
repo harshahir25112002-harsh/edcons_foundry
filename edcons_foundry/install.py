@@ -1,54 +1,64 @@
 """One-time and every-migrate setup. Every step is idempotent: it only creates what is missing
 and never overwrites values the user has changed."""
 
+import json
+
 import frappe
 from frappe import _
 
-from edcons_foundry.utils.gst import backfill_hsn
+from edcons_foundry.utils.gst import backfill_hsn, ensure_hsn_code
 
 APP_ICON_LABEL = "EDCONS Foundry"
 WORKSPACE = "Foundry"
+MODULES = ("Foundry Masters", "Foundry Production")
+OLD_MODULES = ("Foundry Quality", "Foundry Maintenance")
+KEEP_REPORTS = {"Lot Tracker", "Heat Yield and Variance", "Foundry Profitability", "Rejection Analysis", "Labour Register"}
+KEEP_PRINT_FORMATS = {"Casting Lot Label", "Casting Lot Certificate"}
+KEEP_PAGES = {"foundry-command-centre"}
 
-# ------------------------------------------------------------------ seed data (from client sheets)
+# ------------------------------------------------------------------ seed data
 ITEM_GROUPS = [
 	("Raw Material", None),
 	("Primary RM", "Raw Material"),
 	("Ferro Alloys", "Raw Material"),
 	("Secondary RM", "Raw Material"),
 	("Foundry Return", "Raw Material"),
+	("Liquid Metal", "Raw Material"),
 	("Foundry Consumables", None),
-	("Foundry Chemicals", None),
 	("Finishing Consumables", None),
-	("Production Consumables", None),
 	("Packing Materials", None),
-	("Repair and Maintenance Spares", None),
-	("Laboratory Consumables", None),
 	("Finished Castings", None),
 	("Manhole Covers and Frames", "Finished Castings"),
 	("Gratings", "Finished Castings"),
 	("Pipe Fittings", "Finished Castings"),
-	("Valves", "Finished Castings"),
 	("Engineering Castings", "Finished Castings"),
-	("Street Furniture", "Finished Castings"),
-	("Export Castings", "Finished Castings"),
-	("Trading Goods", None),
 	("Scrap and Rejection", None),
+	("Foundry Services", None),
 ]
 
+# Foundry Settings field -> warehouse name (company abbreviation is added)
 WAREHOUSES = [
-	("rm_warehouse", "Raw Material Store"),
-	("consumable_warehouse", "Consumable and Spares Store"),
-	("return_warehouse", "Foundry Return Yard"),
-	("wip_cast_warehouse", "WIP - Cast Rough"),
-	("wip_uf_warehouse", "WIP - Unfinished"),
-	("fg_warehouse", "Finished Goods Store"),
+	("rm_warehouse", "Raw Material Store", 0),
+	("rejected_warehouse", "Rejected Material Store", 0),
+	("customer_material_warehouse", "Customer Material Store", 1),
+	("melting_warehouse", "Melting Shop", 0),
+	("wip_warehouse", "WIP - Castings", 0),
+	("fg_warehouse", "Finished Goods Store", 0),
+	("return_warehouse", "Foundry Return Yard", 0),
 ]
 
-RETURN_ITEMS = [
-	("di_return_item", "DI RETURN", "DI Return Metal"),
-	("ci_return_item", "CI RETURN", "CI Return Metal"),
-	("ms_return_item", "MS RETURN", "MS Return Metal"),
-	("steel_return_item", "OTHERS RETURN", "Others / Steel Return Metal"),
+# Foundry Settings field -> (item code, name, group, stock item, valuation rate, HSN/SAC, description)
+ITEMS = [
+	("liquid_di_item", "LIQUID METAL DI", "Liquid Metal - DI", "Liquid Metal", 1, 0, "72011000", "Molten ductile iron from a heat (inside the Melting Shop only)"),
+	("liquid_ci_item", "LIQUID METAL CI", "Liquid Metal - CI", "Liquid Metal", 1, 0, "72011000", "Molten grey iron from a heat (inside the Melting Shop only)"),
+	("di_return_item", "DI RETURN", "DI Return Metal", "Foundry Return", 1, 41.5, "72041000", "Runners, risers, ladle leftover and remelted DI rejections"),
+	("ci_return_item", "CI RETURN", "CI Return Metal", "Foundry Return", 1, 38, "72041000", "Runners, risers, ladle leftover and remelted CI rejections"),
+	("scrap_item", "FOUNDRY SCRAP", "Foundry Scrap (for sale)", "Scrap and Rejection", 1, 30, "72041000", "Rejected castings sold as scrap"),
+	("new_sand_item", "NEW SAND", "New Silica Sand", "Foundry Consumables", 1, 2.5, "25051011", "New sand for green sand preparation"),
+	("bentonite_item", "BENTONITE", "Bentonite", "Foundry Consumables", 1, 9, "25081010", "Binder for green sand"),
+	("coal_dust_item", "COAL DUST", "Coal Dust", "Foundry Consumables", 1, 14, "27011920", "Additive for green sand"),
+	("pattern_charge_item", "PATTERN CHARGES", "Pattern Charges", "Foundry Services", 0, 0, "84803000", "Pattern cost recovered from the customer"),
+	("labour_item", "LABOUR CHARGES", "Foundry Labour Charges", "Foundry Services", 0, 0, "998898", "Contract labour (moulding, pouring, fettling, painting ...)"),
 ]
 
 # Typical ductile and grey iron limits [ASSUMED – confirm with client QA]
@@ -81,6 +91,7 @@ METAL_GRADES = [
 	},
 ]
 
+# furnaces are standard Workstations ticked "Is Furnace"
 FURNACES = [
 	("IF-1000", "Induction", 1000),
 	("IF-400", "Induction", 400),
@@ -97,175 +108,28 @@ DEFECTS = [
 	("Rocking / Fitment", "Dimensional"), ("Marking Missing", "Other"), ("Load Test Failure", "Other"),
 ]
 
-# PR 46 values (PR 32 differs; PR 32 kept as second spec) – client to confirm the current one
-SAND_SPECS = {
-	"FM Mould - PR 46": ("Machine Mould (FM)", "PR 46", [
-		("Moisture %", 2.8, 3.6, "%"), ("Green Compression Strength", 1000, 1500, "g/cm²"),
-		("Compactability %", 38, 45, "%"), ("Permeability", 155, 200, ""), ("L.O.I %", 5.5, 6.5, "%"),
-		("V.M %", 2.8, 3.5, "%"), ("Active Clay %", 8, 10, "%"), ("Total Clay %", 0, 13, "%"),
-		("Mould Hardness", 80, 0, "", "80 frame / 95 cover min"), ("Dry Mixing Time (s)", 10, 20, "s"),
-		("Wet Mixing Time (s)", 120, 150, "s"),
-	]),
-	"FM Mould - PR 32": ("Machine Mould (FM)", "PR 32", [
-		("Moisture %", 3.2, 3.8, "%"), ("Green Compression Strength", 1100, 1500, "g/cm²"),
-		("Compactability %", 38, 42, "%"), ("Permeability", 155, 175, ""),
-	]),
-	"Hand Mould - PR 46": ("Hand Mould", "PR 46", [
-		("Moisture %", 3.3, 4.5, "%"), ("Green Compression Strength", 500, 0, "g/cm²"),
-		("Compactability %", 40, 55, "%"), ("Permeability", 150, 185, ""), ("L.O.I %", 5.5, 6.5, "%"),
-		("V.M %", 2.8, 3.5, "%"), ("Active Clay %", 8, 12, "%"), ("Total Clay %", 15, 20, "%"),
-		("Mould Hardness", 60, 0, "", "60 frame / 65 cover min"),
-	]),
-	"Hand Mould - PR 32": ("Hand Mould", "PR 32", [
-		("Moisture %", 3.5, 5.5, "%"), ("Green Compression Strength", 700, 0, "g/cm²"),
-		("Compactability %", 40, 55, "%"), ("Permeability", 150, 165, ""),
-	]),
-	"Return Sand": ("Return Sand", "PR 46", [
-		("L.O.I %", 4.5, 5.0, "%"), ("Active Clay %", 5, 7, "%"), ("Total Clay %", 10, 12, "%"),
-	]),
-}
-
-# PR 47
-INOCULATION = [
-	(25, 0.075, "A", "Blue"), (40, 0.12, "B", "Grey"), (50, 0.15, "C", "Black"), (60, 0.18, "D", "Yellow"),
-	(70, 0.21, "E", "Pink"), (85, 0.27, "F", "Red"), (100, 0.30, "G", "White"),
+# (operation, pay basis, rate) [ASSUMED – typical contract rates, the client sets the real ones]
+LABOUR_RATES = [
+	("Moulding", "Piece", 12),
+	("Pouring", "Kg", 0.5),
+	("Shakeout", "Kg", 0.3),
+	("Shot Blasting", "Kg", 0.6),
+	("Grinding", "Piece", 6),
+	("Welding", "Piece", 15),
+	("Heat Treatment", "Kg", 1.5),
+	("Painting", "Piece", 3),
+	("Final QC", "Day", 600),
+	("Packing", "Piece", 1),
 ]
 
-# PR 31 – Production Maintenance Checklist (FM line), (task, frequency, times per day)
-FM_DAILY = [
-	("Remove extra sand from mould line", "3/Day", 3),
-	("Clean sensors", "2/Day", 2),
-	("Clean machine", "2/Day", 2),
-	("Multipiston valve cleaning", "3/Day", 3),
-	("Clean sand mixture", "2/Day", 2),
-	("Remove sand from knockout", "1/Day", 1),
-	("Remove sand from bucket elevator", "1/Day", 1),
-	("Change heat number", "1/Day", 1),
-]
-
-# PR 24 – 21 machine sheets: machine -> [(frequency, [tasks])]
-PM_TEMPLATES = {
-	"VME Mixer": [
-		("Weekly", ["Clean the machine", "Grease the bearings", "Check bolt tightness", "Check scraper blades adjustment",
-			"Check pneumatic and water connection", "Oil level", "Check sensors"]),
-		("Bi-Weekly", ["Setting and adjustment of RTC and load cell", "Setting and adjustment of water circuit", "Check power connection"]),
-		("Yearly", ["Replace gear oil and oil seals", "Replace scraper blade", "Replace filters of dust collector", "Forced blower fan alignment"]),
-	],
-	"Knockout": [
-		("Weekly", ["Clean the machine", "Grease the bearings", "Check bolt tightness", "Check V-belt tensioning"]),
-		("Monthly", ["Check power connections"]),
-	],
-	"FM Moulding Machine": [
-		("Weekly", ["Clean the machine", "Grease the bearings", "Check bolt tightness", "Check all cylinders ram",
-			"Check hose tightness", "Check hydraulic oil level", "Check sensors"]),
-		("Bi-Weekly", ["Bolster and stripper assembly", "Power connection"]),
-		("In Two Months", ["HPP filter replacement"]),
-		("Yearly", ["HPP heat exchanger and water pipeline cleaning", "Change oil seals"]),
-	],
-	"Shakeout": [
-		("Weekly", ["Clean the machine", "Grease the bearings", "Check bolt tightness", "Check V-belt tensioning"]),
-		("Monthly", ["Check power connections"]),
-	],
-	"Transfer Car": [
-		("Weekly", ["Clean the machine", "Check brake adjustment", "Grease the bearing and chain", "Check bolt tightness", "Check sensors"]),
-		("Yearly", ["Check line alignment", "Motor bearing greasing", "Check tie rod and rail clamp tightness"]),
-	],
-	"Polygonal Screen": [
-		("Weekly", ["Clean the machine", "Check gear box oil level", "Dust collector bag cleaning"]),
-		("Monthly", ["Check coupling condition opening the cover", "Check net condition for blockage",
-			"Tighten control and power connection of motor", "Lubricate all bearings"]),
-		("Yearly", ["Check coupling alignment", "Grease motor bearings", "Change key of gear box output shaft"]),
-	],
-	"Rope Hoist": [
-		("Bi-Weekly", ["Clean the machine", "Check eye bolt tightness", "Check wires", "Check brakes", "Check rope tightness",
-			"Oiling lifting hook and rope"]),
-		("Monthly", ["Check current collector and power connections", "Check structural bolt tightness"]),
-		("Yearly", ["Grease motor bearing"]),
-	],
-	"EOT Crane": [
-		("Bi-Weekly", ["Clean the machine", "Check sensors", "Oiling lifting hook and rope", "Gear box oil level", "Line wheels", "Check brakes"]),
-		("Monthly", ["Check current collector and power connections", "Check structural bolt tightness"]),
-		("Yearly", ["Change gear oil and oil seals"]),
-	],
-	"Shot Blasting Machine": [
-		("Weekly", ["Clean the machine", "Bucket belt tensioning", "Greasing on rotating parts", "ID fan belt tensioning",
-			"Check gear box oil level", "Check sensors", "Dust collector bag cleaning", "Hook drag chain tensioning", "Shots level checking"]),
-		("Monthly", ["Blade, control cage, impeller wear and tear checking", "Check net condition for blockage", "FL oil level checking",
-			"Tighten control and power connection", "Check bolt tightness"]),
-		("Yearly", ["Check coupling alignment", "Check chain, wheel, belt conditions", "Grease motor bearings",
-			"Change key of gear box output shaft", "Change gear box oil and oil seals"]),
-	],
-	"Intensive Sand Mixer": [
-		("Weekly", ["Clean the machine", "Check gear box oil level", "Check V-belt and pulleys", "Check sensors and limit switch",
-			"Check the scraper clearance against the wear plate", "Check all scraper / rotor blades against wear and tear",
-			"Check the condition of the carbide tips", "Tighten all bolts and batch hopper openings"]),
-		("Monthly", ["Check proper functioning of discharge door", "Check power connection", "Check pneumatic cylinder connection",
-			"Lubricate the bearing housing", "Check all couplings for alignment"]),
-		("Yearly", ["Grease motor bearing, change oil seals of gear boxes", "Change gear oil", "Change scraper blade set"]),
-	],
-	"Core Sand Mixer": [
-		("Weekly", ["Check the scraper clearance against the wear plate", "Check all scraper / rotor blades against wear and tear",
-			"Check the condition of the carbide tips", "Tighten all nut bolts"]),
-		("Monthly", ["Check power connection", "Check gear box oil level", "Check all couplings for alignment"]),
-		("Yearly", ["Grease motor bearing, change oil seals of gear boxes", "Change gear oil", "Replace scraper blade set"]),
-	],
-	"Induction Furnace Set": [
-		("Weekly", ["Clean the machine thoroughly", "Grease the tilting unit",
-			"Check bolt tightness of busbars, COS, MF capacitors and FRP coil support", "Check all the cylinders ram",
-			"Check water hose tightness", "Check DM water level", "Check hydraulic pipeline and oil level", "Check crucible lining",
-			"Check sensors", "Check RO water quality", "Check DM water quality"]),
-		("Monthly", ["Power connection of cables from transformer", "Power connection of panel, busbar, capacitor, HMI, DM unit"]),
-		("In Two Months", ["HPP filter replacement", "HPP oil filtration", "Check LPM of individual coil of crucible",
-			"Check LPM of DM water in panel, busbar, capacitor bank", "Strainer cleaning", "Heat exchanger cleaning"]),
-		("Yearly", ["DM unit motor bearing greasing and seal change", "Change all rubber seals of water pipeline",
-			"Change oil seals of hydraulics", "Coil grouting", "Check DM pump impeller condition", "Change coil insulation"]),
-	],
-	"Pumps": [
-		("Bi-Weekly", ["Nut bolt tightening"]),
-		("Monthly", ["Check power connection", "Diesel pump engine oil level"]),
-		("Yearly", ["Motor bearing grease and seal change", "Check impeller condition",
-			"Diesel pump air filter, mobil filter, engine oil replacement", "Petrol pump servicing"]),
-	],
-	"Cooling Tower": [
-		("Weekly", ["Greasing in motor fan", "Fan and fan guard nut bolt tightening"]),
-		("Monthly", ["Check power connection"]),
-		("Yearly", ["Motor bearing greasing and seal change"]),
-	],
-	"CP Compressor": [
-		("Weekly", ["Check oil leakage", "Clean air filter"]),
-		("Monthly", ["Check power connection"]),
-		("Half Yearly", ["Nut bolt tightening", "Spares replacement as per Elgi kit"]),
-		("Yearly", ["Motor bearing greasing"]),
-	],
-	"Air Dryer": [
-		("Weekly", ["Check power connection"]),
-		("Half Yearly", ["Heat exchanger servicing", "Nut bolt tightening", "Spares replacement as per Elgi kit"]),
-	],
-	"Distribution Panels": [
-		("Monthly", ["Check for nut bolt tightening", "Blow air for dust removal"]),
-	],
-	"VCB": [
-		("Yearly", ["Check for nut bolt tightening", "Blow air for dust removal", "Check for over voltage and over load tripping"]),
-	],
-	"Transformers": [
-		("Yearly", ["Check for nut bolt tightening", "Blow air for dust removal", "Oil filtration", "Check breather"]),
-	],
-	"Belt Conveyor": [
-		("Weekly", ["Clean the machine", "Check gear box oil level", "Check belt tensioning", "Roller condition", "Belt adjustment"]),
-		("Monthly", ["Lubricate all bearings", "Motor power connection tightening"]),
-		("Yearly", ["Grease motor bearings", "Change key of motor output shaft", "Change gear oil and oil seals"]),
-	],
-	"Bucket Elevator": [
-		("Weekly", ["Clean the machine", "Check gear box oil level", "Check belt tensioning", "Roller condition", "Belt adjustment"]),
-		("Monthly", ["Lubricate all bearings", "Motor power connection tightening"]),
-		("Yearly", ["Grease motor bearings", "Change key of motor output shaft", "Change gear oil and oil seals"]),
-	],
-}
+NCR_PROCEDURE = "Casting Load Test Failure"
+SUPERVISOR_ROLE = "Foundry Supervisor"
 
 
 # ------------------------------------------------------------------ entry points
 def after_install():
 	run_setup()
+	first_time_settings()
 
 
 def after_migrate():
@@ -278,12 +142,13 @@ def run_setup():
 	if frappe.session.user not in ("Administrator",) and frappe.flags.in_request:
 		frappe.only_for("System Manager")
 	steps = [
+		remove_obsolete,
+		make_role,
 		make_item_groups,
 		make_metal_grades,
 		make_defects,
-		make_sand_specs,
-		make_inoculation_chart,
-		make_checklist_templates,
+		make_quality_procedure,
+		make_salary_component,
 		make_company_masters,
 		backfill_hsn,
 		setup_desktop,
@@ -297,6 +162,19 @@ def run_setup():
 	return _("Foundry setup complete")
 
 
+def first_time_settings():
+	"""Standard ERPNext settings the foundry flow relies on. Only on install, so a later change by the
+	client is kept. [ASSUMED] auto re-order on, 20% over-production allowed for moulding extras."""
+	try:
+		frappe.db.set_single_value("Stock Settings", "auto_indent", 1)
+		meta = frappe.get_meta("Manufacturing Settings")
+		if meta.has_field("overproduction_percentage_for_work_order"):
+			frappe.db.set_single_value("Manufacturing Settings", "overproduction_percentage_for_work_order", 20)
+		frappe.db.commit()
+	except Exception:
+		frappe.log_error(title="EDCONS Foundry: first-time settings")
+
+
 def _insert(doc):
 	d = frappe.get_doc(doc)
 	d.flags.ignore_permissions = True
@@ -305,15 +183,43 @@ def _insert(doc):
 	return d
 
 
+# ------------------------------------------------------------------ clean-up of the old 63-doctype design
+def remove_obsolete():
+	"""Custom fields, reports, pages and print formats of the old design go away; data tables stay."""
+	path = frappe.get_app_path("edcons_foundry", "fixtures", "custom_field.json")
+	with open(path, encoding="utf-8") as f:
+		keep_fields = {d["name"] for d in json.load(f)}
+	for name in frappe.get_all("Custom Field", filters={"module": ["in", MODULES + OLD_MODULES]}, pluck="name"):
+		if name not in keep_fields:
+			frappe.delete_doc("Custom Field", name, ignore_permissions=True, force=True)
+
+	for doctype, keep in (("Report", KEEP_REPORTS), ("Print Format", KEEP_PRINT_FORMATS), ("Page", KEEP_PAGES)):
+		for name in frappe.get_all(doctype, filters={"module": ["in", MODULES + OLD_MODULES]}, pluck="name"):
+			if name not in keep:
+				frappe.delete_doc(doctype, name, ignore_permissions=True, force=True, ignore_missing=True)
+	for name in frappe.get_all("Workspace", filters={"module": ["in", OLD_MODULES]}, pluck="name"):
+		frappe.delete_doc("Workspace", name, ignore_permissions=True, force=True, ignore_missing=True)
+
+	for module in OLD_MODULES:
+		if frappe.db.exists("Module Def", module) and not frappe.db.exists("DocType", {"module": module}):
+			frappe.delete_doc("Module Def", module, ignore_permissions=True, force=True)
+
+
+# ------------------------------------------------------------------ masters
+def make_role():
+	if not frappe.db.exists("Role", SUPERVISOR_ROLE):
+		_insert({"doctype": "Role", "role_name": SUPERVISOR_ROLE, "desk_access": 1})
+
+
 def make_item_groups():
 	root = frappe.db.get_value("Item Group", {"is_group": 1, "parent_item_group": ["in", ["", None]]}, "name") or "All Item Groups"
+	parents = {p for _n, p in ITEM_GROUPS if p}
 	for name, parent in ITEM_GROUPS:
 		if frappe.db.exists("Item Group", name):
 			continue
-		_insert({"doctype": "Item Group", "item_group_name": name, "parent_item_group": parent or root, "is_group": 1 if parent is None else 0})
-	# groups that received children must be groups
-	for _name, parent in ITEM_GROUPS:
-		if parent and not frappe.db.get_value("Item Group", parent, "is_group"):
+		_insert({"doctype": "Item Group", "item_group_name": name, "parent_item_group": parent or root, "is_group": 1 if name in parents else 0})
+	for parent in parents:
+		if not frappe.db.get_value("Item Group", parent, "is_group"):
 			frappe.db.set_value("Item Group", parent, "is_group", 1)
 
 
@@ -329,55 +235,31 @@ def make_defects():
 			_insert({"doctype": "Casting Defect", "defect_name": name, "category": cat})
 
 
-def make_sand_specs():
-	for name, (mould_type, source, params) in SAND_SPECS.items():
-		if frappe.db.exists("Sand Specification", name):
-			continue
-		rows = []
-		for p in params:
-			rows.append({"parameter": p[0], "min_value": p[1], "max_value": p[2], "uom": p[3], "note": p[4] if len(p) > 4 else ""})
-		_insert({"doctype": "Sand Specification", "spec_name": name, "mould_type": mould_type, "source_document": source, "parameters": rows})
+def make_quality_procedure():
+	"""A failed load test raises a standard Non Conformance (NCR) under this procedure."""
+	if frappe.db.exists("DocType", "Quality Procedure") and not frappe.db.exists("Quality Procedure", NCR_PROCEDURE):
+		_insert({"doctype": "Quality Procedure", "quality_procedure_name": NCR_PROCEDURE})
 
 
-def make_inoculation_chart():
-	chart = frappe.get_doc("Inoculation Chart")
-	if chart.rows:
+def make_salary_component():
+	"""Piece-rate pay for employees goes through payroll as Additional Salary (only when HRMS is installed)."""
+	if not frappe.db.exists("DocType", "Salary Component"):
 		return
-	for kg, inoc, ladle, colour in INOCULATION:
-		chart.append("rows", {"molten_metal_kg": kg, "inoculation_kg": inoc, "ladle_capacity": kg, "marking": f"{ladle} - {colour}"})
-	chart.flags.ignore_permissions = True
-	chart.save()
-
-
-def make_checklist_templates():
-	if not frappe.db.exists("Foundry Checklist Template", "FM Line Daily (PR 31)"):
+	name = frappe.db.get_single_value("Foundry Settings", "labour_salary_component") or "Foundry Piece Rate"
+	if not frappe.db.exists("Salary Component", name):
 		_insert(
 			{
-				"doctype": "Foundry Checklist Template",
-				"template_name": "FM Line Daily (PR 31)",
-				"checklist_type": "Daily Machine Checklist",
-				"department": "Moulding",
-				"tasks": [{"task": t, "frequency": f, "times_per_day": n} for t, f, n in FM_DAILY],
-			}
-		)
-	for machine, groups in PM_TEMPLATES.items():
-		name = f"PM - {machine}"
-		if frappe.db.exists("Foundry Checklist Template", name):
-			continue
-		tasks = [{"task": t, "frequency": freq, "times_per_day": 1} for freq, items in groups for t in items]
-		_insert(
-			{
-				"doctype": "Foundry Checklist Template",
-				"template_name": name,
-				"checklist_type": "Preventive Maintenance",
-				"department": "Maintenance",
-				"tasks": tasks,
+				"doctype": "Salary Component",
+				"salary_component": name,
+				"salary_component_abbr": "FPR",
+				"type": "Earning",
+				"description": _("Piece / kg / hour rate pay from the foundry shop floor"),
 			}
 		)
 
 
 def make_company_masters():
-	"""Warehouses, return-metal items, furnaces and Foundry Settings defaults. Needs a Company."""
+	"""Warehouses, foundry items, furnaces, labour rates and Foundry Settings defaults. Needs a Company."""
 	settings = frappe.get_doc("Foundry Settings")
 	company = settings.company or frappe.db.get_single_value("Global Defaults", "default_company")
 	if not company or not frappe.db.exists("Company", company):
@@ -390,41 +272,56 @@ def make_company_masters():
 		settings.company = company
 		changed = True
 
-	parent = frappe.db.get_value("Warehouse", {"company": company, "is_group": 1, "parent_warehouse": ["in", ["", None]]}, "name")
-	for field, wh_name in WAREHOUSES:
+	root = frappe.db.get_value("Warehouse", {"company": company, "is_group": 1, "parent_warehouse": ["in", ["", None]]}, "name")
+	for field, wh_name, is_group in WAREHOUSES:
 		full = f"{wh_name} - {abbr}"
 		if not frappe.db.exists("Warehouse", full):
-			_insert({"doctype": "Warehouse", "warehouse_name": wh_name, "company": company, "parent_warehouse": parent})
+			_insert({"doctype": "Warehouse", "warehouse_name": wh_name, "company": company, "parent_warehouse": root, "is_group": is_group})
 		if not settings.get(field):
 			settings.set(field, full)
 			changed = True
 
-	for field, code, name in RETURN_ITEMS:
+	uom = "Kg" if frappe.db.exists("UOM", "Kg") else "Nos"
+	for field, code, name, group, is_stock, rate, hsn, desc in ITEMS:
 		if not frappe.db.exists("Item", code):
-			_insert(
-				{
-					"doctype": "Item",
-					"item_code": code,
-					"item_name": name,
-					"item_group": "Foundry Return",
-					"stock_uom": "Kg" if frappe.db.exists("UOM", "Kg") else "Nos",
-					"is_stock_item": 1,
-					"valuation_rate": settings.return_metal_rate or 41.5,
-					"description": _("Runners, risers, spill and re-melted rejections"),
-				}
-			)
+			ensure_hsn_code(hsn)
+			item = {
+				"doctype": "Item",
+				"item_code": code,
+				"item_name": name,
+				"item_group": group,
+				"stock_uom": uom if is_stock else "Nos",
+				"is_stock_item": is_stock,
+				"include_item_in_manufacturing": 1 if is_stock else 0,
+				"is_sales_item": 1 if code in ("PATTERN CHARGES", "FOUNDRY SCRAP") else 0,
+				"is_purchase_item": 1 if code in ("LABOUR CHARGES", "NEW SAND", "BENTONITE", "COAL DUST") else 0,
+				"valuation_rate": rate,
+				"description": desc,
+			}
+			if frappe.get_meta("Item").has_field("gst_hsn_code"):
+				item["gst_hsn_code"] = hsn
+			_insert(item)
 		if not settings.get(field):
 			settings.set(field, code)
 			changed = True
 
 	for name, ftype, cap in FURNACES:
-		if not frappe.db.exists("Foundry Furnace", name):
-			_insert({"doctype": "Foundry Furnace", "furnace_name": name, "furnace_type": ftype, "capacity_kg": cap, "enabled": 1})
+		if not frappe.db.exists("Workstation", name):
+			_insert(
+				{
+					"doctype": "Workstation",
+					"workstation_name": name,
+					"production_capacity": 1,
+					"is_furnace": 1,
+					"furnace_type": ftype,
+					"melting_capacity_kg": cap,
+				}
+			)
 
-	for field, spec in (("default_spec_fm", "FM Mould - PR 46"), ("default_spec_hand", "Hand Mould - PR 46")):
-		if not settings.get(field) and frappe.db.exists("Sand Specification", spec):
-			settings.set(field, spec)
-			changed = True
+	if not settings.labour_rates:
+		for op, basis, rate in LABOUR_RATES:
+			settings.append("labour_rates", {"operation": op, "basis": basis, "rate": rate, "worker_type": "Contractor"})
+		changed = True
 
 	if changed:
 		settings.flags.ignore_permissions = True

@@ -1,0 +1,83 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-09 18:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "operation",
+                        "basis",
+                        "rate",
+                        "worker_type",
+                        "default_contractor"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "operation",
+                       "fieldtype":  "Select",
+                       "label":  "Operation",
+                       "options":  "Moulding\nPouring\nShakeout\nShot Blasting\nGrinding\nWelding\nHeat Treatment\nPainting\nFinal QC\nPacking",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "columns":  2
+                   },
+                   {
+                       "fieldname":  "basis",
+                       "fieldtype":  "Select",
+                       "label":  "Pay Basis",
+                       "options":  "Piece\nKg\nHour\nDay",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "columns":  2,
+                       "default":  "Piece"
+                   },
+                   {
+                       "fieldname":  "rate",
+                       "fieldtype":  "Currency",
+                       "label":  "Rate",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "columns":  2
+                   },
+                   {
+                       "fieldname":  "worker_type",
+                       "fieldtype":  "Select",
+                       "label":  "Default Worker Type",
+                       "options":  "Contractor\nEmployee",
+                       "in_list_view":  1,
+                       "columns":  2,
+                       "default":  "Contractor"
+                   },
+                   {
+                       "fieldname":  "default_contractor",
+                       "fieldtype":  "Link",
+                       "label":  "Default Contractor",
+                       "options":  "Supplier",
+                       "in_list_view":  1,
+                       "columns":  2
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-09 18:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Masters",
+    "name":  "Foundry Labour Rate",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "modified",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  0,
+    "istable":  1,
+    "editable_grid":  1,
+    "permissions":  [
+
+                    ]
+}

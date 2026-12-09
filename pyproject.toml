@@ -3,7 +3,7 @@ name = "edcons_foundry"
 authors = [
     { name = "EDCONS (MKS) Castings" }
 ]
-description = "Foundry management for ERPNext v16: melting, moulding, finishing, quality, maintenance, reports and a live command centre"
+description = "Lean foundry flow for ERPNext v16: pattern, plan, sand, moulding, heat QC and pouring, casting lots, labour, dispatch, billing and profit"
 requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]

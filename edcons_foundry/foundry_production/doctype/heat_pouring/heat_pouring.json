@@ -1,0 +1,127 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-09 18:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "work_order",
+                        "item_code",
+                        "customer",
+                        "moulds_available",
+                        "moulds_poured",
+                        "pour_weight",
+                        "pour_temp",
+                        "pour_time",
+                        "pour_ok",
+                        "remarks",
+                        "casting_lot"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "work_order",
+                       "fieldtype":  "Link",
+                       "label":  "Work Order",
+                       "options":  "Work Order",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "columns":  2
+                   },
+                   {
+                       "fieldname":  "item_code",
+                       "fieldtype":  "Link",
+                       "label":  "Casting",
+                       "options":  "Item",
+                       "read_only":  1,
+                       "in_list_view":  1,
+                       "columns":  2
+                   },
+                   {
+                       "fieldname":  "customer",
+                       "fieldtype":  "Link",
+                       "label":  "Customer",
+                       "options":  "Customer",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "moulds_available",
+                       "fieldtype":  "Int",
+                       "label":  "Approved Moulds Waiting",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "moulds_poured",
+                       "fieldtype":  "Int",
+                       "label":  "Moulds Poured",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "columns":  1
+                   },
+                   {
+                       "fieldname":  "pour_weight",
+                       "fieldtype":  "Float",
+                       "label":  "Metal Poured (kg)",
+                       "in_list_view":  1,
+                       "columns":  1,
+                       "description":  "Leave empty to work it out from the moulds poured"
+                   },
+                   {
+                       "fieldname":  "pour_temp",
+                       "fieldtype":  "Float",
+                       "label":  "Pouring Temp (°C)",
+                       "in_list_view":  1,
+                       "columns":  1
+                   },
+                   {
+                       "fieldname":  "pour_time",
+                       "fieldtype":  "Time",
+                       "label":  "Time"
+                   },
+                   {
+                       "fieldname":  "pour_ok",
+                       "fieldtype":  "Check",
+                       "label":  "Pouring OK",
+                       "default":  "1",
+                       "in_list_view":  1,
+                       "columns":  1
+                   },
+                   {
+                       "fieldname":  "remarks",
+                       "fieldtype":  "Data",
+                       "label":  "Remarks"
+                   },
+                   {
+                       "fieldname":  "casting_lot",
+                       "fieldtype":  "Link",
+                       "label":  "Casting Lot",
+                       "options":  "Casting Lot",
+                       "read_only":  1,
+                       "no_copy":  1,
+                       "in_list_view":  1,
+                       "columns":  2
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-09 18:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Production",
+    "name":  "Heat Pouring",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "modified",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  0,
+    "istable":  1,
+    "editable_grid":  1,
+    "permissions":  [
+
+                    ]
+}

@@ -3,68 +3,80 @@
 
                 ],
     "allow_rename":  0,
-    "creation":  "2026-12-07 12:00:00.000000",
+    "creation":  "2026-12-09 18:00:00.000000",
     "doctype":  "DocType",
     "engine":  "InnoDB",
     "field_order":  [
                         "posting_date",
                         "shift",
                         "furnace",
-                        "material",
                         "column_break_1",
                         "grade",
-                        "monthly_heat_no",
-                        "lining_heat_no",
-                        "column_break_2",
-                        "stage",
+                        "material",
                         "company",
+                        "column_break_2",
+                        "status",
+                        "qc_status",
                         "section_break_1",
                         "charges",
                         "total_metallic",
                         "total_additions",
                         "column_break_3",
-                        "total_charge_cost",
-                        "cost_per_kg",
+                        "total_charge",
+                        "total_cost",
+                        "column_break_4",
+                        "customer_metal_kg",
+                        "remelt_kg",
                         "section_break_2",
                         "start_time",
-                        "tapping_time",
+                        "tap_time",
                         "melting_minutes",
-                        "column_break_4",
-                        "tapping_temp",
-                        "pouring_temp_first",
-                        "pouring_temp_last",
                         "column_break_5",
-                        "pouring_time",
-                        "section_break_3",
-                        "c_pct",
-                        "si_pct",
-                        "mn_pct",
-                        "column_break_6",
-                        "s_pct",
-                        "p_pct",
-                        "mg_pct",
-                        "column_break_7",
-                        "ce_pct",
-                        "chemistry_status",
-                        "chemistry_notes",
-                        "section_break_4",
-                        "far_weight",
-                        "good_weight",
-                        "rejected_weight",
-                        "column_break_8",
-                        "return_metal_kg",
-                        "melting_loss_kg",
-                        "column_break_9",
-                        "yield_pct",
-                        "rejection_pct",
-                        "section_break_5",
-                        "units_consumed",
+                        "tapping_temp",
+                        "power_kwh",
                         "kwh_per_mt",
+                        "column_break_6",
+                        "fuel_type",
+                        "fuel_qty",
+                        "molten_weight",
+                        "melting_loss_kg",
+                        "melting_loss_pct",
+                        "cost_per_kg",
+                        "section_break_3",
+                        "tests",
+                        "qc_notes",
+                        "column_break_7",
+                        "qc_approved_by",
+                        "qc_time",
+                        "section_break_4",
+                        "pourings",
+                        "column_break_8",
+                        "total_poured",
+                        "leftover_kg",
+                        "column_break_9",
+                        "pour_worker_type",
+                        "pour_contractor",
+                        "pour_employee",
+                        "section_break_5",
+                        "uts",
+                        "proof_stress",
+                        "elongation",
                         "column_break_10",
-                        "melter",
-                        "checked_by",
+                        "hardness",
+                        "nodularity",
+                        "tensile_result",
+                        "tensile_notes",
+                        "section_break_6",
+                        "lots_count",
+                        "good_castings",
+                        "good_weight",
                         "column_break_11",
-                        "remarks",
+                        "return_kg",
+                        "rejected_weight",
+                        "column_break_12",
+                        "yield_pct",
+                        "variance_pct",
+                        "closed_on",
                         "stock_entry",
                         "amended_from"
                     ],
@@ -84,26 +96,17 @@
                        "label":  "Shift",
                        "options":  "Day\nNight",
                        "reqd":  1,
-                       "in_list_view":  1,
-                       "in_standard_filter":  1
+                       "in_standard_filter":  1,
+                       "default":  "Day"
                    },
                    {
                        "fieldname":  "furnace",
                        "fieldtype":  "Link",
                        "label":  "Furnace",
-                       "options":  "Foundry Furnace",
+                       "options":  "Workstation",
                        "reqd":  1,
                        "in_list_view":  1,
                        "in_standard_filter":  1
-                   },
-                   {
-                       "fieldname":  "material",
-                       "fieldtype":  "Select",
-                       "label":  "Material",
-                       "options":  "DI\nCI\nMS\nSteel",
-                       "reqd":  1,
-                       "in_standard_filter":  1,
-                       "default":  "DI"
                    },
                    {
                        "fieldname":  "column_break_1",
@@ -112,46 +115,55 @@
                    {
                        "fieldname":  "grade",
                        "fieldtype":  "Link",
-                       "label":  "Grade",
+                       "label":  "Metal Grade",
                        "options":  "Metal Grade",
+                       "reqd":  1,
                        "in_list_view":  1,
                        "in_standard_filter":  1
                    },
                    {
-                       "fieldname":  "monthly_heat_no",
-                       "fieldtype":  "Int",
-                       "label":  "Monthly Heat No.",
-                       "read_only":  1,
-                       "no_copy":  1
-                   },
-                   {
-                       "fieldname":  "lining_heat_no",
-                       "fieldtype":  "Int",
-                       "label":  "Lining Heat No.",
-                       "no_copy":  1
-                   },
-                   {
-                       "fieldname":  "column_break_2",
-                       "fieldtype":  "Column Break"
-                   },
-                   {
-                       "fieldname":  "stage",
+                       "fieldname":  "material",
                        "fieldtype":  "Select",
-                       "label":  "Stage",
-                       "options":  "Charging\nTapped\nPoured\nShot Blasted\nInspected\nIn Finished Goods\nDispatched",
+                       "label":  "Material",
+                       "options":  "DI\nCI",
                        "read_only":  1,
-                       "in_list_view":  1,
-                       "in_standard_filter":  1,
-                       "allow_on_submit":  1,
-                       "no_copy":  1,
-                       "default":  "Charging"
+                       "fetch_from":  "grade.material",
+                       "fetch_if_empty":  0
                    },
                    {
                        "fieldname":  "company",
                        "fieldtype":  "Link",
                        "label":  "Company",
                        "options":  "Company",
-                       "reqd":  1
+                       "hidden":  1
+                   },
+                   {
+                       "fieldname":  "column_break_2",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "status",
+                       "fieldtype":  "Select",
+                       "label":  "Status",
+                       "options":  "Charging\nQC Pending\nQC Rejected\nQC Approved\nPoured\nClosed\nCancelled",
+                       "read_only":  1,
+                       "in_list_view":  1,
+                       "in_standard_filter":  1,
+                       "bold":  1,
+                       "default":  "Charging",
+                       "no_copy":  1,
+                       "allow_on_submit":  1
+                   },
+                   {
+                       "fieldname":  "qc_status",
+                       "fieldtype":  "Select",
+                       "label":  "Heat QC",
+                       "options":  "Pending\nApproved\nRejected",
+                       "read_only":  1,
+                       "in_list_view":  1,
+                       "in_standard_filter":  1,
+                       "default":  "Pending",
+                       "no_copy":  1
                    },
                    {
                        "fieldname":  "section_break_1",
@@ -161,21 +173,20 @@
                    {
                        "fieldname":  "charges",
                        "fieldtype":  "Table",
-                       "label":  "Charge Items",
+                       "label":  "Charge Materials",
                        "options":  "Foundry Heat Charge",
                        "reqd":  1
                    },
                    {
                        "fieldname":  "total_metallic",
                        "fieldtype":  "Float",
-                       "label":  "Total Metallic Charge (kg)",
-                       "read_only":  1,
-                       "bold":  1
+                       "label":  "Metallic Charge (kg)",
+                       "read_only":  1
                    },
                    {
                        "fieldname":  "total_additions",
                        "fieldtype":  "Float",
-                       "label":  "Total Additions (kg)",
+                       "label":  "Alloys and Additions (kg)",
                        "read_only":  1
                    },
                    {
@@ -183,22 +194,38 @@
                        "fieldtype":  "Column Break"
                    },
                    {
-                       "fieldname":  "total_charge_cost",
+                       "fieldname":  "total_charge",
+                       "fieldtype":  "Float",
+                       "label":  "Total Charge (kg)",
+                       "read_only":  1,
+                       "bold":  1
+                   },
+                   {
+                       "fieldname":  "total_cost",
                        "fieldtype":  "Currency",
                        "label":  "Charge Cost",
                        "read_only":  1
                    },
                    {
-                       "fieldname":  "cost_per_kg",
-                       "fieldtype":  "Currency",
-                       "label":  "Metal Cost per kg",
-                       "read_only":  1,
-                       "bold":  1
+                       "fieldname":  "column_break_4",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "customer_metal_kg",
+                       "fieldtype":  "Float",
+                       "label":  "Customer Metal Used (kg)",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "remelt_kg",
+                       "fieldtype":  "Float",
+                       "label":  "Return Metal Remelted (kg)",
+                       "read_only":  1
                    },
                    {
                        "fieldname":  "section_break_2",
                        "fieldtype":  "Section Break",
-                       "label":  "Time and Temperature"
+                       "label":  "Melting"
                    },
                    {
                        "fieldname":  "start_time",
@@ -206,7 +233,7 @@
                        "label":  "Start Time"
                    },
                    {
-                       "fieldname":  "tapping_time",
+                       "fieldname":  "tap_time",
                        "fieldtype":  "Time",
                        "label":  "Tapping Time"
                    },
@@ -217,7 +244,7 @@
                        "read_only":  1
                    },
                    {
-                       "fieldname":  "column_break_4",
+                       "fieldname":  "column_break_5",
                        "fieldtype":  "Column Break"
                    },
                    {
@@ -226,176 +253,9 @@
                        "label":  "Tapping Temp (°C)"
                    },
                    {
-                       "fieldname":  "pouring_temp_first",
+                       "fieldname":  "power_kwh",
                        "fieldtype":  "Float",
-                       "label":  "Pouring Temp First (°C)"
-                   },
-                   {
-                       "fieldname":  "pouring_temp_last",
-                       "fieldtype":  "Float",
-                       "label":  "Pouring Temp Last (°C)"
-                   },
-                   {
-                       "fieldname":  "column_break_5",
-                       "fieldtype":  "Column Break"
-                   },
-                   {
-                       "fieldname":  "pouring_time",
-                       "fieldtype":  "Data",
-                       "label":  "Pouring Time"
-                   },
-                   {
-                       "fieldname":  "section_break_3",
-                       "fieldtype":  "Section Break",
-                       "label":  "Chemistry"
-                   },
-                   {
-                       "fieldname":  "c_pct",
-                       "fieldtype":  "Float",
-                       "label":  "C %",
-                       "precision":  "3"
-                   },
-                   {
-                       "fieldname":  "si_pct",
-                       "fieldtype":  "Float",
-                       "label":  "Si %",
-                       "precision":  "3"
-                   },
-                   {
-                       "fieldname":  "mn_pct",
-                       "fieldtype":  "Float",
-                       "label":  "Mn %",
-                       "precision":  "3"
-                   },
-                   {
-                       "fieldname":  "column_break_6",
-                       "fieldtype":  "Column Break"
-                   },
-                   {
-                       "fieldname":  "s_pct",
-                       "fieldtype":  "Float",
-                       "label":  "S %",
-                       "precision":  "3"
-                   },
-                   {
-                       "fieldname":  "p_pct",
-                       "fieldtype":  "Float",
-                       "label":  "P %",
-                       "precision":  "3"
-                   },
-                   {
-                       "fieldname":  "mg_pct",
-                       "fieldtype":  "Float",
-                       "label":  "Mg %",
-                       "precision":  "3"
-                   },
-                   {
-                       "fieldname":  "column_break_7",
-                       "fieldtype":  "Column Break"
-                   },
-                   {
-                       "fieldname":  "ce_pct",
-                       "fieldtype":  "Float",
-                       "label":  "CE %",
-                       "read_only":  1,
-                       "precision":  "3"
-                   },
-                   {
-                       "fieldname":  "chemistry_status",
-                       "fieldtype":  "Select",
-                       "label":  "Chemistry Status",
-                       "options":  "\nOK\nOut of Range",
-                       "read_only":  1,
-                       "allow_on_submit":  1,
-                       "no_copy":  1
-                   },
-                   {
-                       "fieldname":  "chemistry_notes",
-                       "fieldtype":  "Small Text",
-                       "label":  "Chemistry Notes",
-                       "read_only":  1,
-                       "allow_on_submit":  1,
-                       "no_copy":  1
-                   },
-                   {
-                       "fieldname":  "section_break_4",
-                       "fieldtype":  "Section Break",
-                       "label":  "Results (automatic)"
-                   },
-                   {
-                       "fieldname":  "far_weight",
-                       "fieldtype":  "Float",
-                       "label":  "FAR - Cast Weight (kg)",
-                       "read_only":  1,
-                       "allow_on_submit":  1,
-                       "no_copy":  1
-                   },
-                   {
-                       "fieldname":  "good_weight",
-                       "fieldtype":  "Float",
-                       "label":  "Good Casting Weight (kg)",
-                       "read_only":  1,
-                       "allow_on_submit":  1,
-                       "no_copy":  1
-                   },
-                   {
-                       "fieldname":  "rejected_weight",
-                       "fieldtype":  "Float",
-                       "label":  "Rejected Weight (kg)",
-                       "read_only":  1,
-                       "allow_on_submit":  1,
-                       "no_copy":  1
-                   },
-                   {
-                       "fieldname":  "column_break_8",
-                       "fieldtype":  "Column Break"
-                   },
-                   {
-                       "fieldname":  "return_metal_kg",
-                       "fieldtype":  "Float",
-                       "label":  "Foundry Return (kg)",
-                       "read_only":  1,
-                       "allow_on_submit":  1,
-                       "no_copy":  1
-                   },
-                   {
-                       "fieldname":  "melting_loss_kg",
-                       "fieldtype":  "Float",
-                       "label":  "Est. Melting Loss (kg)",
-                       "read_only":  1,
-                       "allow_on_submit":  1,
-                       "no_copy":  1
-                   },
-                   {
-                       "fieldname":  "column_break_9",
-                       "fieldtype":  "Column Break"
-                   },
-                   {
-                       "fieldname":  "yield_pct",
-                       "fieldtype":  "Percent",
-                       "label":  "Yield %",
-                       "read_only":  1,
-                       "allow_on_submit":  1,
-                       "no_copy":  1,
-                       "bold":  1
-                   },
-                   {
-                       "fieldname":  "rejection_pct",
-                       "fieldtype":  "Percent",
-                       "label":  "Rejection %",
-                       "read_only":  1,
-                       "allow_on_submit":  1,
-                       "no_copy":  1
-                   },
-                   {
-                       "fieldname":  "section_break_5",
-                       "fieldtype":  "Section Break",
-                       "label":  "Power and People"
-                   },
-                   {
-                       "fieldname":  "units_consumed",
-                       "fieldtype":  "Float",
-                       "label":  "Units Consumed (kWh)"
+                       "label":  "Power Used (kWh)"
                    },
                    {
                        "fieldname":  "kwh_per_mt",
@@ -404,34 +264,274 @@
                        "read_only":  1
                    },
                    {
+                       "fieldname":  "column_break_6",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "fuel_type",
+                       "fieldtype":  "Select",
+                       "label":  "Fuel",
+                       "options":  "\nCoke\nDiesel\nLPG\nFurnace Oil"
+                   },
+                   {
+                       "fieldname":  "fuel_qty",
+                       "fieldtype":  "Float",
+                       "label":  "Fuel Qty"
+                   },
+                   {
+                       "fieldname":  "molten_weight",
+                       "fieldtype":  "Float",
+                       "label":  "Molten Metal Tapped (kg)",
+                       "bold":  1,
+                       "description":  "Weigh the liquid metal. Needed before pouring."
+                   },
+                   {
+                       "fieldname":  "melting_loss_kg",
+                       "fieldtype":  "Float",
+                       "label":  "Melting Loss (kg)",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "melting_loss_pct",
+                       "fieldtype":  "Percent",
+                       "label":  "Melting Loss %",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "cost_per_kg",
+                       "fieldtype":  "Currency",
+                       "label":  "Liquid Metal Cost per kg",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "section_break_3",
+                       "fieldtype":  "Section Break",
+                       "label":  "Heat QC (spectrometer). Add a row per sample. If a sample fails, add alloy on that row and test again."
+                   },
+                   {
+                       "fieldname":  "tests",
+                       "fieldtype":  "Table",
+                       "label":  "Spectro Tests",
+                       "options":  "Heat Test"
+                   },
+                   {
+                       "fieldname":  "qc_notes",
+                       "fieldtype":  "Small Text",
+                       "label":  "QC Result",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "column_break_7",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "qc_approved_by",
+                       "fieldtype":  "Link",
+                       "label":  "Approved / Rejected By",
+                       "options":  "User",
+                       "read_only":  1,
+                       "no_copy":  1
+                   },
+                   {
+                       "fieldname":  "qc_time",
+                       "fieldtype":  "Datetime",
+                       "label":  "QC Time",
+                       "read_only":  1,
+                       "no_copy":  1
+                   },
+                   {
+                       "fieldname":  "section_break_4",
+                       "fieldtype":  "Section Break",
+                       "label":  "Pouring (only after Heat QC is approved). One row per Work Order."
+                   },
+                   {
+                       "fieldname":  "pourings",
+                       "fieldtype":  "Table",
+                       "label":  "Pouring",
+                       "options":  "Heat Pouring"
+                   },
+                   {
+                       "fieldname":  "column_break_8",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "total_poured",
+                       "fieldtype":  "Float",
+                       "label":  "Metal Poured (kg)",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "leftover_kg",
+                       "fieldtype":  "Float",
+                       "label":  "Left in Ladle → Return Metal (kg)",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "column_break_9",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "pour_worker_type",
+                       "fieldtype":  "Select",
+                       "label":  "Pouring Done By",
+                       "options":  "Contractor\nEmployee",
+                       "default":  "Contractor"
+                   },
+                   {
+                       "fieldname":  "pour_contractor",
+                       "fieldtype":  "Link",
+                       "label":  "Pouring Contractor",
+                       "options":  "Supplier",
+                       "depends_on":  "eval:doc.pour_worker_type==\u0027Contractor\u0027"
+                   },
+                   {
+                       "fieldname":  "pour_employee",
+                       "fieldtype":  "Link",
+                       "label":  "Pouring Employee",
+                       "options":  "Employee",
+                       "depends_on":  "eval:doc.pour_worker_type==\u0027Employee\u0027"
+                   },
+                   {
+                       "fieldname":  "section_break_5",
+                       "fieldtype":  "Section Break",
+                       "label":  "Test Bar (QTM tensile)",
+                       "collapsible":  1
+                   },
+                   {
+                       "fieldname":  "uts",
+                       "fieldtype":  "Float",
+                       "label":  "UTS (N/mm²)",
+                       "allow_on_submit":  1
+                   },
+                   {
+                       "fieldname":  "proof_stress",
+                       "fieldtype":  "Float",
+                       "label":  "0.2% Proof (N/mm²)",
+                       "allow_on_submit":  1
+                   },
+                   {
+                       "fieldname":  "elongation",
+                       "fieldtype":  "Float",
+                       "label":  "Elongation %",
+                       "allow_on_submit":  1
+                   },
+                   {
                        "fieldname":  "column_break_10",
                        "fieldtype":  "Column Break"
                    },
                    {
-                       "fieldname":  "melter",
-                       "fieldtype":  "Link",
-                       "label":  "Melter",
-                       "options":  "Employee"
+                       "fieldname":  "hardness",
+                       "fieldtype":  "Float",
+                       "label":  "Hardness (BHN)",
+                       "allow_on_submit":  1
                    },
                    {
-                       "fieldname":  "checked_by",
-                       "fieldtype":  "Link",
-                       "label":  "Checked By",
-                       "options":  "User"
+                       "fieldname":  "nodularity",
+                       "fieldtype":  "Percent",
+                       "label":  "Nodularity %",
+                       "allow_on_submit":  1
+                   },
+                   {
+                       "fieldname":  "tensile_result",
+                       "fieldtype":  "Select",
+                       "label":  "Tensile Result",
+                       "options":  "Pending\nPass\nFail",
+                       "read_only":  1,
+                       "in_standard_filter":  1,
+                       "default":  "Pending",
+                       "no_copy":  1,
+                       "allow_on_submit":  1
+                   },
+                   {
+                       "fieldname":  "tensile_notes",
+                       "fieldtype":  "Small Text",
+                       "label":  "Tensile Notes",
+                       "read_only":  1,
+                       "no_copy":  1,
+                       "allow_on_submit":  1
+                   },
+                   {
+                       "fieldname":  "section_break_6",
+                       "fieldtype":  "Section Break",
+                       "label":  "Heat Closing (filled automatically as the lots move on)"
+                   },
+                   {
+                       "fieldname":  "lots_count",
+                       "fieldtype":  "Int",
+                       "label":  "Casting Lots",
+                       "read_only":  1,
+                       "no_copy":  1,
+                       "allow_on_submit":  1
+                   },
+                   {
+                       "fieldname":  "good_castings",
+                       "fieldtype":  "Int",
+                       "label":  "Good Castings",
+                       "read_only":  1,
+                       "no_copy":  1,
+                       "allow_on_submit":  1
+                   },
+                   {
+                       "fieldname":  "good_weight",
+                       "fieldtype":  "Float",
+                       "label":  "Good Casting Weight (kg)",
+                       "read_only":  1,
+                       "no_copy":  1,
+                       "allow_on_submit":  1
                    },
                    {
                        "fieldname":  "column_break_11",
                        "fieldtype":  "Column Break"
                    },
                    {
-                       "fieldname":  "remarks",
-                       "fieldtype":  "Small Text",
-                       "label":  "Remarks"
+                       "fieldname":  "return_kg",
+                       "fieldtype":  "Float",
+                       "label":  "Returned to Melting (kg)",
+                       "read_only":  1,
+                       "no_copy":  1,
+                       "allow_on_submit":  1
+                   },
+                   {
+                       "fieldname":  "rejected_weight",
+                       "fieldtype":  "Float",
+                       "label":  "Rejected Weight (kg)",
+                       "read_only":  1,
+                       "no_copy":  1,
+                       "allow_on_submit":  1
+                   },
+                   {
+                       "fieldname":  "column_break_12",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "yield_pct",
+                       "fieldtype":  "Percent",
+                       "label":  "Yield %",
+                       "read_only":  1,
+                       "no_copy":  1,
+                       "allow_on_submit":  1,
+                       "bold":  1
+                   },
+                   {
+                       "fieldname":  "variance_pct",
+                       "fieldtype":  "Float",
+                       "label":  "Yield Variance vs Target (%)",
+                       "read_only":  1,
+                       "no_copy":  1,
+                       "allow_on_submit":  1
+                   },
+                   {
+                       "fieldname":  "closed_on",
+                       "fieldtype":  "Date",
+                       "label":  "Closed On",
+                       "read_only":  1,
+                       "no_copy":  1,
+                       "allow_on_submit":  1
                    },
                    {
                        "fieldname":  "stock_entry",
                        "fieldtype":  "Link",
-                       "label":  "Charge Stock Entry",
+                       "label":  "Melt Stock Entry",
                        "options":  "Stock Entry",
                        "read_only":  1,
                        "no_copy":  1
@@ -451,13 +551,13 @@
     "links":  [
 
               ],
-    "modified":  "2026-12-07 12:00:00.000000",
+    "modified":  "2026-12-09 18:00:00.000000",
     "modified_by":  "Administrator",
     "module":  "Foundry Production",
     "name":  "Foundry Heat",
     "owner":  "Administrator",
     "row_format":  "Dynamic",
-    "sort_field":  "posting_date",
+    "sort_field":  "modified",
     "sort_order":  "DESC",
     "states":  [
 
@@ -485,6 +585,21 @@
                             "write":  1,
                             "create":  1,
                             "delete":  1,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1,
+                            "submit":  1,
+                            "cancel":  1,
+                            "amend":  1
+                        },
+                        {
+                            "role":  "Foundry Supervisor",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  0,
                             "print":  1,
                             "email":  1,
                             "report":  1,
@@ -535,6 +650,6 @@
     "is_submittable":  1,
     "autoname":  "HT-.YYYY.-.#####",
     "naming_rule":  "Expression (old style)",
-    "title_field":  "furnace",
-    "search_fields":  "furnace,grade,posting_date"
+    "title_field":  "name",
+    "search_fields":  "posting_date,furnace,grade,status"
 }

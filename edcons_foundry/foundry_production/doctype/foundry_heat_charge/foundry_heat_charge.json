@@ -3,16 +3,18 @@
 
                 ],
     "allow_rename":  0,
-    "creation":  "2026-12-07 12:00:00.000000",
+    "creation":  "2026-12-09 18:00:00.000000",
     "doctype":  "DocType",
     "engine":  "InnoDB",
     "field_order":  [
                         "item_code",
                         "category",
-                        "qty_kg",
                         "warehouse",
+                        "qty_kg",
                         "rate",
-                        "amount"
+                        "amount",
+                        "customer",
+                        "from_test"
                     ],
     "fields":  [
                    {
@@ -22,49 +24,71 @@
                        "options":  "Item",
                        "reqd":  1,
                        "in_list_view":  1,
-                       "columns":  3
+                       "columns":  2
                    },
                    {
                        "fieldname":  "category",
                        "fieldtype":  "Select",
                        "label":  "Type",
-                       "options":  "Metallic\nAddition",
+                       "options":  "Metallic\nAlloy\nCorrection\nFlux\nFuel",
                        "reqd":  1,
                        "in_list_view":  1,
+                       "columns":  1,
                        "default":  "Metallic"
+                   },
+                   {
+                       "fieldname":  "warehouse",
+                       "fieldtype":  "Link",
+                       "label":  "From Store",
+                       "options":  "Warehouse",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "columns":  2
                    },
                    {
                        "fieldname":  "qty_kg",
                        "fieldtype":  "Float",
                        "label":  "Qty (kg)",
                        "reqd":  1,
-                       "in_list_view":  1
-                   },
-                   {
-                       "fieldname":  "warehouse",
-                       "fieldtype":  "Link",
-                       "label":  "Source Warehouse",
-                       "options":  "Warehouse"
+                       "in_list_view":  1,
+                       "columns":  1
                    },
                    {
                        "fieldname":  "rate",
                        "fieldtype":  "Currency",
                        "label":  "Rate",
-                       "in_list_view":  1
+                       "read_only":  1,
+                       "in_list_view":  1,
+                       "columns":  1
                    },
                    {
                        "fieldname":  "amount",
                        "fieldtype":  "Currency",
                        "label":  "Amount",
                        "read_only":  1,
-                       "in_list_view":  1
+                       "in_list_view":  1,
+                       "columns":  1
+                   },
+                   {
+                       "fieldname":  "customer",
+                       "fieldtype":  "Link",
+                       "label":  "Customer\u0027s Metal",
+                       "options":  "Customer",
+                       "read_only":  1,
+                       "description":  "Filled when the store is a customer\u0027s material store"
+                   },
+                   {
+                       "fieldname":  "from_test",
+                       "fieldtype":  "Int",
+                       "label":  "Added after Test No.",
+                       "read_only":  1
                    }
                ],
     "index_web_pages_for_search":  0,
     "links":  [
 
               ],
-    "modified":  "2026-12-07 12:00:00.000000",
+    "modified":  "2026-12-09 18:00:00.000000",
     "modified_by":  "Administrator",
     "module":  "Foundry Production",
     "name":  "Foundry Heat Charge",

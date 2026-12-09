@@ -1,0 +1,282 @@
+{
+    "actions":  [
+
+                ],
+    "allow_rename":  0,
+    "creation":  "2026-12-09 18:00:00.000000",
+    "doctype":  "DocType",
+    "engine":  "InnoDB",
+    "field_order":  [
+                        "posting_date",
+                        "shift",
+                        "column_break_1",
+                        "mould_type",
+                        "operator",
+                        "column_break_2",
+                        "qc_status",
+                        "section_break_1",
+                        "batches",
+                        "section_break_2",
+                        "total_batches",
+                        "total_new_sand",
+                        "total_return_sand",
+                        "column_break_3",
+                        "total_bentonite",
+                        "total_coal_dust",
+                        "total_water",
+                        "column_break_4",
+                        "batches_not_ok",
+                        "qc_notes",
+                        "stock_entry",
+                        "amended_from"
+                    ],
+    "fields":  [
+                   {
+                       "fieldname":  "posting_date",
+                       "fieldtype":  "Date",
+                       "label":  "Date",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "in_standard_filter":  1,
+                       "default":  "Today"
+                   },
+                   {
+                       "fieldname":  "shift",
+                       "fieldtype":  "Select",
+                       "label":  "Shift",
+                       "options":  "Day\nNight",
+                       "reqd":  1,
+                       "in_list_view":  1,
+                       "in_standard_filter":  1,
+                       "default":  "Day"
+                   },
+                   {
+                       "fieldname":  "column_break_1",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "mould_type",
+                       "fieldtype":  "Select",
+                       "label":  "Sand For",
+                       "options":  "Machine Moulding\nHand Moulding",
+                       "default":  "Machine Moulding",
+                       "in_list_view":  1
+                   },
+                   {
+                       "fieldname":  "operator",
+                       "fieldtype":  "Link",
+                       "label":  "Operator",
+                       "options":  "Employee"
+                   },
+                   {
+                       "fieldname":  "column_break_2",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "qc_status",
+                       "fieldtype":  "Select",
+                       "label":  "Sand QC",
+                       "options":  "Pending\nOK\nNot OK",
+                       "read_only":  1,
+                       "in_list_view":  1,
+                       "in_standard_filter":  1,
+                       "bold":  1,
+                       "default":  "Pending"
+                   },
+                   {
+                       "fieldname":  "section_break_1",
+                       "fieldtype":  "Section Break",
+                       "label":  "Batches"
+                   },
+                   {
+                       "fieldname":  "batches",
+                       "fieldtype":  "Table",
+                       "label":  "Batches",
+                       "options":  "Sand Batch",
+                       "reqd":  1
+                   },
+                   {
+                       "fieldname":  "section_break_2",
+                       "fieldtype":  "Section Break",
+                       "label":  "Totals"
+                   },
+                   {
+                       "fieldname":  "total_batches",
+                       "fieldtype":  "Int",
+                       "label":  "Batches",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "total_new_sand",
+                       "fieldtype":  "Float",
+                       "label":  "New Sand (kg)",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "total_return_sand",
+                       "fieldtype":  "Float",
+                       "label":  "Recovered Sand Reused (kg)",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "column_break_3",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "total_bentonite",
+                       "fieldtype":  "Float",
+                       "label":  "Bentonite (kg)",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "total_coal_dust",
+                       "fieldtype":  "Float",
+                       "label":  "Coal Dust (kg)",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "total_water",
+                       "fieldtype":  "Float",
+                       "label":  "Water (litre)",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "column_break_4",
+                       "fieldtype":  "Column Break"
+                   },
+                   {
+                       "fieldname":  "batches_not_ok",
+                       "fieldtype":  "Int",
+                       "label":  "Batches Not OK",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "qc_notes",
+                       "fieldtype":  "Small Text",
+                       "label":  "QC Notes",
+                       "read_only":  1
+                   },
+                   {
+                       "fieldname":  "stock_entry",
+                       "fieldtype":  "Link",
+                       "label":  "Material Issue",
+                       "options":  "Stock Entry",
+                       "read_only":  1,
+                       "no_copy":  1
+                   },
+                   {
+                       "fieldname":  "amended_from",
+                       "fieldtype":  "Link",
+                       "label":  "Amended From",
+                       "options":  "Sand Preparation",
+                       "read_only":  1,
+                       "no_copy":  1,
+                       "print_hide":  1,
+                       "search_index":  1
+                   }
+               ],
+    "index_web_pages_for_search":  0,
+    "links":  [
+
+              ],
+    "modified":  "2026-12-09 18:00:00.000000",
+    "modified_by":  "Administrator",
+    "module":  "Foundry Production",
+    "name":  "Sand Preparation",
+    "owner":  "Administrator",
+    "row_format":  "Dynamic",
+    "sort_field":  "modified",
+    "sort_order":  "DESC",
+    "states":  [
+
+               ],
+    "track_changes":  1,
+    "permissions":  [
+                        {
+                            "role":  "System Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  1,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1,
+                            "submit":  1,
+                            "cancel":  1,
+                            "amend":  1
+                        },
+                        {
+                            "role":  "Manufacturing Manager",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  1,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1,
+                            "submit":  1,
+                            "cancel":  1,
+                            "amend":  1
+                        },
+                        {
+                            "role":  "Foundry Supervisor",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1,
+                            "submit":  1,
+                            "cancel":  1,
+                            "amend":  1
+                        },
+                        {
+                            "role":  "Manufacturing User",
+                            "read":  1,
+                            "write":  1,
+                            "create":  1,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  1,
+                            "submit":  1
+                        },
+                        {
+                            "role":  "Stock Manager",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        },
+                        {
+                            "role":  "Quality Manager",
+                            "read":  1,
+                            "write":  0,
+                            "create":  0,
+                            "delete":  0,
+                            "print":  1,
+                            "email":  1,
+                            "report":  1,
+                            "export":  1,
+                            "share":  0
+                        }
+                    ],
+    "is_submittable":  1,
+    "autoname":  "SAND-.YYYY.-.#####",
+    "naming_rule":  "Expression (old style)",
+    "search_fields":  "posting_date,shift"
+}

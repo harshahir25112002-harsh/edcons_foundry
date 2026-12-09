@@ -5,19 +5,34 @@
  "doctype": "Page",
  "icon": "",
  "idx": 0,
- "modified": "2026-12-07 10:00:00.000000",
+ "modified": "2026-12-09 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Foundry Production",
  "name": "foundry-command-centre",
  "owner": "Administrator",
  "page_name": "foundry-command-centre",
  "roles": [
-  {"role": "System Manager"},
-  {"role": "Manufacturing Manager"},
-  {"role": "Manufacturing User"},
-  {"role": "Quality Manager"},
-  {"role": "Maintenance Manager"},
-  {"role": "Stock Manager"}
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Manufacturing Manager"
+  },
+  {
+   "role": "Foundry Supervisor"
+  },
+  {
+   "role": "Manufacturing User"
+  },
+  {
+   "role": "Quality Manager"
+  },
+  {
+   "role": "Stock Manager"
+  },
+  {
+   "role": "Accounts Manager"
+  }
  ],
  "script": null,
  "standard": "Yes",

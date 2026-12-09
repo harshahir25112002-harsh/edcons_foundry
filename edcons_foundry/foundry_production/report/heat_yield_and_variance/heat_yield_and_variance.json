@@ -1,0 +1,40 @@
+{
+ "add_total_row": 0,
+ "columns": [],
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [],
+ "is_standard": "Yes",
+ "modified": "2026-12-09 18:00:00.000000",
+ "module": "Foundry Production",
+ "name": "Heat Yield and Variance",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "ref_doctype": "Foundry Heat",
+ "report_name": "Heat Yield and Variance",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Manufacturing Manager"
+  },
+  {
+   "role": "Foundry Supervisor"
+  },
+  {
+   "role": "Quality Manager"
+  },
+  {
+   "role": "Manufacturing User"
+  },
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Stock Manager"
+  }
+ ]
+}

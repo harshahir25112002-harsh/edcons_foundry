@@ -1,22 +1,15 @@
-"""Shared automation engine for EDCONS Foundry.
+"""Shared engine for EDCONS Foundry.
 
-Everything that posts stock, writes the activity log, sends alerts or moves a heat
-through its stages goes through here, so every document behaves the same way.
+Everything that posts stock, works out labour pay, writes the activity feed or sends an alert
+goes through here, so every screen behaves the same way.
 """
 
 import frappe
 from frappe import _
-from frappe.utils import flt, getdate, now_datetime, nowdate
+from frappe.utils import cint, flt, now_datetime, nowdate
 
-STAGES = [
-	"Charging",
-	"Tapped",
-	"Poured",
-	"Shot Blasted",
-	"Inspected",
-	"In Finished Goods",
-	"Dispatched",
-]
+FINISHING_OPS = ["Shot Blasting", "Grinding", "Welding", "Heat Treatment", "Painting"]
+LOT_STATUSES = ["Poured", "Shaken Out", "In Finishing", "Final QC", "Approved", "Blocked", "Packed", "Dispatched"]
 
 
 # ---------------------------------------------------------------- settings
@@ -37,17 +30,38 @@ def require(value, label):
 	return value
 
 
+def liquid_item_for(material):
+	s = get_settings()
+	return require(s.liquid_ci_item if material == "CI" else s.liquid_di_item, _("Liquid Metal item"))
+
+
 def return_item_for(material):
 	s = get_settings()
-	return {
-		"DI": s.di_return_item,
-		"CI": s.ci_return_item,
-		"MS": s.ms_return_item,
-		"Steel": s.steel_return_item,
-	}.get(material or "DI") or s.di_return_item
+	return require(s.ci_return_item if material == "CI" else s.di_return_item, _("Return Metal item"))
 
 
-# ---------------------------------------------------------------- stock helpers
+def item_route(item_code):
+	"""Finishing steps for an item: the item's own list, else the default in Foundry Settings."""
+	text = frappe.db.get_value("Item", item_code, "finishing_route") or get_settings().lot_route or ""
+	steps = []
+	for line in text.replace("\\n", "\n").replace(",", "\n").split("\n"):
+		line = line.strip()
+		match = next((op for op in FINISHING_OPS if op.lower() == line.lower()), None)
+		if match and match not in steps:
+			steps.append(match)
+	return steps
+
+
+def casting_weight(item_code):
+	return flt(frappe.db.get_value("Item", item_code, "book_weight"))
+
+
+def pour_weight_per_piece(item_code):
+	w = frappe.db.get_value("Item", item_code, ["book_weight", "pour_weight"], as_dict=True) or {}
+	return flt(w.get("pour_weight")) or flt(w.get("book_weight")) * (flt(get_settings().pour_factor) or 1.35)
+
+
+# ---------------------------------------------------------------- stock
 def valuation_rate(item_code, warehouse=None):
 	rate = 0
 	if warehouse:
@@ -59,32 +73,30 @@ def valuation_rate(item_code, warehouse=None):
 	return flt(rate)
 
 
-def stock_qty(item_code, warehouse, posting_date=None):
+def stock_qty(item_code, warehouse):
 	if not (item_code and warehouse):
 		return 0
-	from erpnext.stock.utils import get_stock_balance
-
-	return flt(get_stock_balance(item_code, warehouse, posting_date or nowdate()))
+	return flt(frappe.db.get_value("Bin", {"item_code": item_code, "warehouse": warehouse}, "actual_qty"))
 
 
-def make_stock_entry(ref_doc, entry_type, items, posting_date=None, remarks=None, submit=True):
-	"""Create (and submit) a Stock Entry linked back to the foundry document.
+def make_stock_entry(ref_doc, purpose, items, posting_date=None, remarks=None, step=None):
+	"""Create and submit a Stock Entry linked back to the foundry document.
 
-	items: list of dicts with item_code, qty, s_warehouse/t_warehouse, optional basic_rate,
-	foundry_heat, is_finished_item (Repack).
+	purpose: Material Issue / Material Receipt / Material Transfer / Repack.
+	items: dicts with item_code, qty, s_warehouse / t_warehouse, optional basic_rate, foundry_heat,
+	is_finished_item (Repack: the one item that is made).
 	"""
 	items = [i for i in items if flt(i.get("qty")) > 0]
 	if not items:
 		return None
 	se = frappe.new_doc("Stock Entry")
-	se.stock_entry_type = entry_type
-	se.purpose = entry_type
+	se.purpose = purpose
+	se.stock_entry_type = purpose
 	se.company = ref_doc.get("company") or default_company()
 	se.set_posting_time = 1
 	se.posting_date = posting_date or ref_doc.get("posting_date") or nowdate()
-	se.foundry_reference_doctype = ref_doc.doctype
-	se.foundry_reference_name = ref_doc.name
-	se.remarks = remarks or _("Auto-created from {0} {1}").format(ref_doc.doctype, ref_doc.name)
+	_link(se, ref_doc, step)
+	se.remarks = remarks or _("Made by {0} {1}").format(_(ref_doc.doctype), ref_doc.name)
 	for row in items:
 		d = {
 			"item_code": row["item_code"],
@@ -98,54 +110,143 @@ def make_stock_entry(ref_doc, entry_type, items, posting_date=None, remarks=None
 			d["set_basic_rate_manually"] = 1
 		if row.get("is_finished_item"):
 			d["is_finished_item"] = 1
-		if entry_type == "Material Receipt" and not row.get("basic_rate"):
+		if purpose == "Material Receipt" and not row.get("basic_rate"):
 			d["allow_zero_valuation_rate"] = 1
 		se.append("items", d)
 	se.flags.ignore_permissions = True
 	se.insert()
-	if submit:
-		se.submit()
+	se.submit()
 	return se.name
 
 
-def cancel_linked_stock_entries(ref_doc):
-	for name in frappe.get_all(
-		"Stock Entry",
-		filters={
-			"foundry_reference_doctype": ref_doc.doctype,
-			"foundry_reference_name": ref_doc.name,
-			"docstatus": 1,
-		},
-		pluck="name",
-	):
+def make_work_order_manufacture(ref_doc, work_order, good_qty, liquid_item, liquid_qty, wip_warehouse, posting_date=None, step=None, heat=None):
+	"""Finish good castings against the Work Order with ERPNext's own Work Order helper, so the Work
+	Order's produced qty and status move the standard way. The liquid metal used is set to the real
+	figure from the shop floor."""
+	from erpnext.manufacturing.doctype.work_order.work_order import make_stock_entry as wo_stock_entry
+
+	s = get_settings()
+	se = frappe.get_doc(wo_stock_entry(work_order, "Manufacture", good_qty))
+	se.set_posting_time = 1
+	se.posting_date = posting_date or nowdate()
+	_link(se, ref_doc, step)
+	production_item = frappe.db.get_value("Work Order", work_order, "production_item")
+	fg = next(
+		(r for r in se.items if r.item_code == production_item and not r.s_warehouse),
+		None,
+	)
+	if not fg:
+		frappe.throw(_("Could not prepare the finished castings line for Work Order {0}").format(work_order))
+	fg_row = {k: v for k, v in fg.as_dict().items() if k not in ("name", "idx", "parent", "parentfield", "parenttype", "doctype", "creation", "modified", "owner", "modified_by", "docstatus")}
+	fg_row.update({"qty": good_qty, "transfer_qty": good_qty, "t_warehouse": wip_warehouse, "s_warehouse": None, "foundry_heat": heat, "is_finished_item": 1})
+	# exactly one liquid metal line, with the weight that really went into the good castings
+	se.set("items", [])
+	se.append("items", {"item_code": liquid_item, "qty": flt(liquid_qty, 3), "s_warehouse": s.melting_warehouse, "foundry_heat": heat})
+	se.append("items", fg_row)
+	se.remarks = _("Good castings from {0} {1}").format(_(ref_doc.doctype), ref_doc.name)
+	se.flags.ignore_permissions = True
+	se.insert()
+	se.submit()
+	return se.name
+
+
+def _link(se, ref_doc, step=None):
+	se.foundry_reference_doctype = ref_doc.doctype
+	se.foundry_reference_name = ref_doc.name
+	se.foundry_lot_step = step
+
+
+def cancel_stock_entries(ref_doc, step=None):
+	"""Cancel (newest first) the Stock Entries a foundry document made; only one step's if given."""
+	filters = {"foundry_reference_doctype": ref_doc.doctype, "foundry_reference_name": ref_doc.name, "docstatus": 1}
+	if step:
+		filters["foundry_lot_step"] = step
+	for name in frappe.get_all("Stock Entry", filters=filters, pluck="name", order_by="creation desc"):
 		se = frappe.get_doc("Stock Entry", name)
 		se.flags.ignore_permissions = True
 		se.cancel()
-	for name in frappe.get_all(
-		"Stock Entry",
-		filters={
-			"foundry_reference_doctype": ref_doc.doctype,
-			"foundry_reference_name": ref_doc.name,
-			"docstatus": 0,
-		},
-		pluck="name",
-	):
-		frappe.delete_doc("Stock Entry", name, ignore_permissions=True)
 
 
-def cancel_linked_docs(ref_doc, doctype):
-	"""Cancel child documents (e.g. Casting Rejection) auto-created by ref_doc."""
-	for name in frappe.get_all(
-		doctype,
-		filters={"reference_doctype": ref_doc.doctype, "reference_name": ref_doc.name, "docstatus": 1},
-		pluck="name",
-	):
-		d = frappe.get_doc(doctype, name)
-		d.flags.ignore_permissions = True
-		d.cancel()
+def rejects_stock_rows(qty, item_code, book_weight, disposition, material, from_warehouse, heat=None):
+	"""Stock rows that take rejected castings out of WIP: back to the Return Yard as return metal
+	(Remelt), to scrap (Scrap) or out of stock (Dispose). Returns (purpose, rows) or (None, [])."""
+	s = get_settings()
+	qty = cint(qty)
+	if qty <= 0:
+		return None, []
+	kg = flt(qty * flt(book_weight), 3)
+	if disposition == "Dispose" or not kg:
+		return "Material Issue", [{"item_code": item_code, "qty": qty, "s_warehouse": from_warehouse, "foundry_heat": heat}]
+	target = s.scrap_item if disposition == "Scrap" and s.scrap_item else return_item_for(material)
+	return "Repack", [
+		{"item_code": item_code, "qty": qty, "s_warehouse": from_warehouse, "foundry_heat": heat},
+		{"item_code": target, "qty": kg, "t_warehouse": s.return_warehouse, "is_finished_item": 1, "foundry_heat": heat},
+	]
 
 
-# ---------------------------------------------------------------- activity log + alerts
+# ---------------------------------------------------------------- labour
+def labour_defaults(operation):
+	for r in get_settings().labour_rates or []:
+		if r.operation == operation:
+			return r
+	return None
+
+
+def set_labour(row, operation, pieces, kg):
+	"""Fill pay basis, rate, qty and amount on a row that has worker_type / contractor / employee.
+	Keeps what the user typed; only empty values are filled."""
+	d = labour_defaults(operation)
+	if d:
+		if not row.get("labour_basis"):
+			row.labour_basis = d.basis
+		if not flt(row.get("labour_rate")):
+			row.labour_rate = d.rate
+		if not row.get("contractor") and not row.get("employee") and d.default_contractor and (row.get("worker_type") or "Contractor") == "Contractor":
+			row.contractor = d.default_contractor
+	if not row.get("labour_basis"):
+		row.labour_basis = "Piece"
+	if not flt(row.get("labour_qty")):
+		row.labour_qty = flt(kg, 2) if row.labour_basis == "Kg" else (pieces if row.labour_basis == "Piece" else 0)
+	has_worker = row.get("contractor") if (row.get("worker_type") or "Contractor") == "Contractor" else row.get("employee")
+	row.labour_amount = flt(row.labour_qty) * flt(row.labour_rate) if has_worker else 0
+
+
+def check_paid_rows_unchanged(doc, table):
+	"""Paid labour lines cannot change any more (no double payment)."""
+	if doc.is_new():
+		return
+	before = {r.name: r for r in (doc.get_doc_before_save() or frappe._dict()).get(table) or []}
+	for row in doc.get(table):
+		old = before.get(row.name)
+		if old and old.paid:
+			for f in ("labour_amount", "contractor", "employee", "worker_type"):
+				if str(old.get(f) or "") != str(row.get(f) or ""):
+					frappe.throw(_("Row {0}: labour is already paid through {1} {2}; it cannot change.").format(row.idx, old.payment_doctype, old.payment_ref))
+			row.paid, row.payment_doctype, row.payment_ref = old.paid, old.payment_doctype, old.payment_ref
+
+
+SUPERVISOR_ROLES = ("Foundry Supervisor", "Manufacturing Manager", "System Manager")
+
+
+@frappe.whitelist()
+def verify_labour(doctype, name):
+	"""Supervisor verifies all labour lines of a Moulding Entry or Casting Lot."""
+	if doctype not in ("Moulding Entry", "Casting Lot"):
+		frappe.throw(_("Not allowed"))
+	if not set(SUPERVISOR_ROLES) & set(frappe.get_roles()):
+		frappe.throw(_("Only a Foundry Supervisor or Manufacturing Manager can verify labour"))
+	doc = frappe.get_doc(doctype, name)
+	table = "lines" if doctype == "Moulding Entry" else "operations"
+	count = 0
+	for row in doc.get(table):
+		if flt(row.labour_amount) and not row.verified:
+			frappe.db.set_value(row.doctype, row.name, "verified", 1, update_modified=False)
+			count += 1
+	doc.db_set({"labour_verified": 1, "verified_by": frappe.session.user})
+	return count
+
+
+# ---------------------------------------------------------------- activity feed + alerts
 def log_activity(activity_type, message, ref_doc=None, rule=None):
 	try:
 		frappe.get_doc(
@@ -159,212 +260,69 @@ def log_activity(activity_type, message, ref_doc=None, rule=None):
 				"rule": rule,
 			}
 		).insert(ignore_permissions=True)
-		frappe.publish_realtime(
-			"foundry_activity",
-			{"type": activity_type, "message": message, "rule": rule},
-			after_commit=True,
-		)
+		frappe.publish_realtime("foundry_activity", {"type": activity_type, "message": message, "rule": rule}, after_commit=True)
 	except Exception:
 		frappe.log_error(title="Foundry activity log failed")
 
 
 def users_with_role(role):
-	return frappe.get_all(
-		"Has Role",
-		filters={"role": role, "parenttype": "User"},
-		pluck="parent",
-		distinct=True,
-	)
+	return frappe.get_all("Has Role", filters={"role": role, "parenttype": "User"}, pluck="parent", distinct=True)
 
 
 def notify(roles, subject, ref_doc=None, rule=None):
-	"""In-app notification (bell) to every enabled user with any of the roles + activity log entry."""
+	"""Bell notification to every enabled user with any of the roles, plus an activity feed entry."""
 	if isinstance(roles, str):
 		roles = [roles]
 	users = set()
 	for r in roles:
 		users.update(users_with_role(r))
 	enabled = set(frappe.get_all("User", filters={"enabled": 1, "name": ["in", list(users) or [""]]}, pluck="name"))
-	for u in enabled:
-		if u in ("Administrator", "Guest"):
-			continue
-		frappe.get_doc(
-			{
-				"doctype": "Notification Log",
-				"for_user": u,
-				"type": "Alert",
-				"subject": subject,
-				"document_type": ref_doc.doctype if ref_doc else None,
-				"document_name": ref_doc.name if ref_doc else None,
-			}
-		).insert(ignore_permissions=True)
+	for u in enabled - {"Administrator", "Guest"}:
+		try:
+			frappe.get_doc(
+				{
+					"doctype": "Notification Log",
+					"for_user": u,
+					"type": "Alert",
+					"subject": subject,
+					"document_type": ref_doc.doctype if ref_doc else None,
+					"document_name": ref_doc.name if ref_doc else None,
+				}
+			).insert(ignore_permissions=True)
+		except Exception:
+			frappe.log_error(title="Foundry notification failed")
 	log_activity("Alert", subject, ref_doc, rule)
 
 
-# ---------------------------------------------------------------- heats
-def heat_doctype(name):
-	if not name:
-		return None
-	if frappe.db.exists("Foundry Heat", name):
-		return "Foundry Heat"
-	if frappe.db.exists("Cupola Heat", name):
-		return "Cupola Heat"
-	return None
-
-
-def advance_stage(heat, stage):
-	"""Move a heat forward to `stage` (never backwards)."""
-	dt = heat_doctype(heat)
-	if not dt:
+# ---------------------------------------------------------------- work orders and patterns
+def bump(doctype, name, field, delta):
+	if not (name and delta):
 		return
-	current = frappe.db.get_value(dt, heat, "stage") or "Charging"
-	if STAGES.index(stage) > STAGES.index(current):
-		frappe.db.set_value(dt, heat, "stage", stage, update_modified=False)
+	cur = flt(frappe.db.get_value(doctype, name, field))
+	frappe.db.set_value(doctype, name, field, max(cur + flt(delta), 0), update_modified=False)
 
 
-def reset_stage(heat, stage):
-	dt = heat_doctype(heat)
-	if dt:
-		frappe.db.set_value(dt, heat, "stage", stage, update_modified=False)
-
-
-def refresh_heat_results(heat):
-	"""Recalculate FAR, good, rejected, return metal, yield for a heat from submitted documents."""
-	dt = heat_doctype(heat)
-	if not dt:
-		return
-	doc = frappe.db.get_value(dt, heat, ["total_metallic"], as_dict=True)
-	far = flt(
-		frappe.db.sql(
-			"""select sum(l.weight) from `tabFoundry Production Line` l
-			join `tabFoundry Production Report` p on p.name = l.parent
-			where p.docstatus = 1 and l.heat = %s""",
-			heat,
-		)[0][0]
-	)
-	knockout_rej = flt(
-		frappe.db.sql(
-			"""select sum(l.rejected_weight) from `tabFoundry Production Line` l
-			join `tabFoundry Production Report` p on p.name = l.parent
-			where p.docstatus = 1 and l.heat = %s""",
-			heat,
-		)[0][0]
-	)
-	later_rej = flt(
-		frappe.db.sql(
-			"""select sum(weight) from `tabCasting Rejection`
-			where docstatus = 1 and heat = %s and stage != 'Knockout'""",
-			heat,
-		)[0][0]
-	)
-	rejected = knockout_rej + later_rej
-	metallic = flt(doc.total_metallic)
-	values = {
-		"far_weight": far,
-		"good_weight": max(far - rejected, 0),
-		"yield_pct": (far / metallic * 100) if metallic else 0,
-	}
-	if dt == "Foundry Heat":
-		loss = metallic * flt(get_settings().melting_loss_pct) / 100
-		values.update(
-			{
-				"rejected_weight": rejected,
-				"melting_loss_kg": loss if far else 0,
-				"return_metal_kg": max(metallic - far - loss, 0) if far else 0,
-				"rejection_pct": (rejected / far * 100) if far else 0,
-			}
-		)
-	frappe.db.set_value(dt, heat, values, update_modified=False)
-
-
-# ---------------------------------------------------------------- sand
-SAND_FIELD_MAP = {
-	"Moisture %": "moisture",
-	"Green Compression Strength": "gcs",
-	"Compactability %": "compactability",
-	"Permeability": "permeability",
-	"L.O.I %": "loi",
-	"V.M %": "vm",
-	"Active Clay %": "active_clay",
-	"Total Clay %": "total_clay",
-	"Mould Hardness": "mould_hardness",
-	"Dry Mixing Time (s)": "dry_mixing_sec",
-	"Wet Mixing Time (s)": "wet_mixing_sec",
-	"AFS No": "afs_no",
-}
-
-
-def check_sand(spec, values):
-	"""Compare a dict-like of sand results against a Sand Specification. Returns list of deviations."""
-	if not spec:
+def check_against_grade(grade, chem):
+	"""Deviations of a spectro result from the Metal Grade limits (list of text)."""
+	if not grade:
 		return []
-	out = []
-	for p in frappe.get_cached_doc("Sand Specification", spec).parameters:
-		field = SAND_FIELD_MAP.get(p.parameter)
-		if not field:
-			continue
-		val = flt(values.get(field))
+	g = frappe.get_cached_doc("Metal Grade", grade)
+	issues = []
+
+	def rng(label, val, lo, hi):
+		val = flt(val)
 		if not val:
-			continue
-		if flt(p.min_value) and val < flt(p.min_value):
-			out.append(f"{p.parameter} {val} < {p.min_value}")
-		if flt(p.max_value) and val > flt(p.max_value):
-			out.append(f"{p.parameter} {val} > {p.max_value}")
-	return out
+			return
+		if flt(lo) and val < flt(lo):
+			issues.append(_("{0} {1} below {2}").format(label, round(val, 3), lo))
+		if flt(hi) and val > flt(hi):
+			issues.append(_("{0} {1} above {2}").format(label, round(val, 3), hi))
 
-
-# ---------------------------------------------------------------- maintenance
-def next_due(last_done, frequency):
-	"""Next due date for a PM frequency (PR 24 schedules)."""
-	from frappe.utils import add_days, add_months
-
-	if not last_done:
-		return None
-	days = {"Daily": 1, "Weekly": 7, "Bi-Weekly": 14}.get(frequency)
-	if days:
-		return add_days(last_done, days)
-	months = {"Monthly": 1, "In Two Months": 2, "Quarterly": 3, "Half Yearly": 6, "Yearly": 12}.get(frequency)
-	return add_months(last_done, months or 1)
-
-
-# ---------------------------------------------------------------- misc
-def item_weight(item_code):
-	return flt(frappe.db.get_value("Item", item_code, "book_weight"))
-
-
-def month_start(d):
-	d = getdate(d)
-	return d.replace(day=1)
-
-
-# latest stage first: where each stage comes from (child table, parent, heat field)
-STAGE_SOURCES = [
-	("Dispatched", "Delivery Note Item", "Delivery Note", "foundry_heat"),
-	("In Finished Goods", "Finishing Inspection Item", "Finishing Inspection", "heat"),
-	("Inspected", "First Line Inspection Item", "First Line Inspection", "heat"),
-	("Shot Blasted", "Shot Blast Line", "Shot Blast Log", "heat"),
-	("Poured", "Foundry Production Line", "Foundry Production Report", "heat"),
-]
-
-
-def restore_stage(heat, exclude=None):
-	"""After a cancel, put the heat back on the furthest stage its still-submitted documents prove.
-	`exclude` is the document being cancelled."""
-	dt = heat_doctype(heat)
-	if not dt:
-		return
-	for stage, child, parent, field in STAGE_SOURCES:
-		if frappe.db.sql(
-			f"""select 1 from `tab{child}` c join `tab{parent}` p on p.name = c.parent
-			where p.docstatus = 1 and c.{field} = %s and p.name != %s limit 1""",
-			(heat, exclude or ""),
-		):
-			return reset_stage(heat, stage)
-	reset_stage(heat, "Tapped" if frappe.db.get_value(dt, heat, "docstatus") == 1 else "Charging")
-
-
-def restore_heats(doc, table, field="heat"):
-	"""restore_stage + refresh_heat_results for every heat on a cancelled document."""
-	for heat in {r.get(field) for r in doc.get(table) or [] if r.get(field)}:
-		restore_stage(heat, exclude=doc.name)
-		refresh_heat_results(heat)
+	rng("C", chem.get("c"), g.c_min, g.c_max)
+	rng("Si", chem.get("si"), g.si_min, g.si_max)
+	rng("Mn", chem.get("mn"), 0, g.mn_max)
+	rng("P", chem.get("p"), 0, g.p_max)
+	rng("S", chem.get("s"), 0, g.s_max)
+	rng("Mg", chem.get("mg"), g.mg_min, g.mg_max)
+	rng("CE", chem.get("ce"), g.ce_min, g.ce_max)
+	return issues
