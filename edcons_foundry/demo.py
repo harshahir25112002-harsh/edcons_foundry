@@ -15,8 +15,10 @@ Run on a TEST / DEMO site (not the live company site):
 
     bench --site demo.local execute edcons_foundry.demo.make_demo_data
 
-or Foundry Settings -> Load Demo Data. Every step is independent: if one fails it is reported and the
-rest still run. It refuses to run twice unless force=1.
+or Foundry Settings -> Load Demo Data. Every step is independent: if one fails it is reported with
+its reason and the rest still run. After a run with failures it can simply be run again: each run makes
+its own orders (with the next free customer PO number). Once heats are poured it refuses to run again
+unless force=1.
 """
 
 import traceback
@@ -95,10 +97,12 @@ def make_demo_data(force=0, notify_user=None):
 	step("Opening stock", lambda: opening_stock(ctx, add_days(d0, -3)))
 	step("1. Buy pig iron: PO -> receipt with QC (200 kg rejected)", lambda: purchase(ctx, add_days(d0, -2)))
 	step("1. Low stock -> Material Request", lambda: material_request(ctx, d0))
-	step("2. Sales Orders (markings A/B, customer metal, new pattern)", lambda: sales_orders(ctx, add_days(d0, -1)))
+	for cust, title in (("SIP", "a set, markings A/B"), ("ECL", "customer supplies metal"), ("KISWOK", "casting with no pattern yet")):
+		step(f"2. Sales Order {cust} ({title})", lambda cust=cust: sales_order(ctx, cust, add_days(d0, -1)))
 	step("2. Pattern request made and reserved", lambda: make_requested_pattern(ctx))
 	step("3. Customer metal received with QC", lambda: customer_material(ctx, d0))
-	step("4. Plan Production -> Work Orders", lambda: plan(ctx))
+	for cust in ("SIP", "ECL", "KISWOK"):
+		step(f"4. Plan Production -> Work Orders ({cust})", lambda cust=cust: plan(ctx, cust))
 
 	# day 1
 	step(f"{d0}: sand preparation", lambda: sand(ctx, d0, bad=True))
@@ -237,18 +241,25 @@ def quality_inspection(reference_type, reference_name, row, d, company=None):
 	return qi.name
 
 
+def so_of(ctx, cust):
+	if not ctx.so.get(cust):
+		frappe.throw(f"The Sales Order for {cust} was not made (see step 2 above)")
+	return ctx.so[cust]
+
+
 def wo_for(ctx, cust, item, marking=""):
 	key = (cust, item, marking or "")
 	if key not in ctx.wo:
+		so = so_of(ctx, cust)
 		rows = frappe.get_all(
 			"Work Order",
-			filters={"sales_order": ctx.so[cust], "production_item": item, "docstatus": 1},
+			filters={"sales_order": so, "production_item": item, "docstatus": 1},
 			fields=["name", "foundry_marking"],
 			order_by="creation",
 		)
 		match = [r for r in rows if (r.foundry_marking or "") == (marking or "")] or rows
 		if not match:
-			frappe.throw(f"No Work Order for {item} {marking} on {ctx.so[cust]}")
+			frappe.throw(f"No Work Order for {item} {marking} on {so} (see step 4 above)")
 		ctx.wo[key] = match[0].name
 	return ctx.wo[key]
 
@@ -345,41 +356,60 @@ def material_request(ctx, d):
 		submit=True)
 
 
-def sales_orders(ctx, d):
+ORDERS = {
+	# a "set" is several lines with markings; the same casting can come twice (A and B)
+	"SIP": (101, [("MHC-600-D400", 8, "A"), ("MHC-600-D400", 6, "B"), ("GRATING-750-D400", 20, "")], {}),
+	"ECL": (102, [("FLANGE-DN300", 60, "")], {"customer_supplies_metal": 1, "customer_metal_rate": 40}),
+	"KISWOK": (103, [("BH-286085", 12, "")], {}),
+}
+
+
+def free_po_no(customer, code, year, number):
+	"""ERPNext refuses a second order with the same customer PO number, so when the demo runs again on
+	the same site its orders take the next free number."""
+	while True:
+		po_no = f"PO/{code}/{year}/{number}"
+		if not frappe.db.exists("Sales Order", {"customer": customer, "po_no": po_no, "docstatus": ["<", 2]}):
+			return po_no
+		number += 1
+
+
+def sales_order(ctx, cust, d):
 	fg = ctx.s.fg_warehouse
 	due = add_days(nowdate(), 21)
 	rate = {c[0]: c[5] for c in CASTINGS}
-	orders = {
-		# a "set" is several lines with markings; the same casting can come twice (A and B)
-		"SIP": ([("MHC-600-D400", 8, "A"), ("MHC-600-D400", 6, "B"), ("GRATING-750-D400", 20, "")], {}),
-		"ECL": ([("FLANGE-DN300", 60, "")], {"customer_supplies_metal": 1, "customer_metal_rate": 40}),
-		"KISWOK": ([("BH-286085", 12, "")], {}),
-	}
-	for cust, (lines, extra) in orders.items():
-		so = new({"doctype": "Sales Order", "customer": ctx.customers[cust], "company": ctx.company, "transaction_date": d,
-			"delivery_date": due, "po_no": f"PO/{cust}/2026/{len(ctx.so) + 101}",
-			"items": [{"item_code": i, "qty": q, "rate": rate[i], "warehouse": fg, "delivery_date": due, "marking": m} for i, q, m in lines],
-			**extra}, submit=True)
-		ctx.so[cust] = so.name
+	number, lines, extra = ORDERS[cust]
+	customer = ctx.customers[cust]
+	so = new({"doctype": "Sales Order", "customer": customer, "company": ctx.company, "transaction_date": d,
+		"delivery_date": due, "po_no": free_po_no(customer, cust, getdate(d).year, number),
+		"items": [{"item_code": i, "qty": q, "rate": rate[i], "warehouse": fg, "delivery_date": due, "marking": m} for i, q, m in lines],
+		**extra}, submit=True)
+	ctx.so[cust] = so.name
 
 
 def make_requested_pattern(ctx):
 	"""The order for BH-286085 found no pattern and raised a request; the pattern shop makes it."""
+	so = so_of(ctx, "KISWOK")
 	name = frappe.db.get_value("Foundry Pattern", {"item_code": "BH-286085", "status": ["in", ["To Make", "To Buy"]]}, "name")
+	if name:
+		p = frappe.get_doc("Foundry Pattern", name)
+		p.update({"status": "Available", "pattern_material": "Aluminium", "cavities": 2, "pattern_cost": 18000,
+			"recover_from_customer": 1, "recovery_amount": 18000, "location": "Pattern Shop Rack 4"})
+		save(p)  # reserved for the order that asked for it
+		return
+	# made in an earlier demo run (that order was not finished): give it to this run's order, so its
+	# cost is still billed once, on this order's invoice
+	name = frappe.db.get_value("Foundry Pattern", {"item_code": "BH-286085", "status": ["in", ["Available", "Reserved"]]}, "name")
 	if not name:
-		if frappe.db.exists("Foundry Pattern", {"item_code": "BH-286085", "status": ["in", ["Available", "Reserved"]]}):
-			return  # made in an earlier demo run: the order uses it, nothing to make now
 		frappe.throw("No pattern request was raised for BH-286085")
-	p = frappe.get_doc("Foundry Pattern", name)
-	p.update({"status": "Available", "pattern_material": "Aluminium", "cavities": 2, "pattern_cost": 18000,
-		"recover_from_customer": 1, "recovery_amount": 18000, "location": "Pattern Shop Rack 4"})
-	save(p)
+	frappe.db.set_value("Foundry Pattern", name, {"status": "Reserved", "reserved_for": so, "reserved_on": nowdate()})
+	frappe.db.set_value("Sales Order Item", {"parent": so, "item_code": "BH-286085"}, {"foundry_pattern": name, "pattern_status": "Reserved"}, update_modified=False)
 
 
 def customer_material(ctx, d):
 	from edcons_foundry.events.sales_order import receive_customer_material
 
-	se = frappe.get_doc(receive_customer_material(ctx.so["ECL"]))
+	se = frappe.get_doc(receive_customer_material(so_of(ctx, "ECL")))
 	se.set_posting_time = 1
 	se.posting_date = d
 	se.items[0].qty = 500
@@ -391,15 +421,16 @@ def customer_material(ctx, d):
 	ctx.customer_store = se.items[0].t_warehouse
 
 
-def plan(ctx):
+def plan(ctx, cust):
 	from edcons_foundry.events.sales_order import plan_production
 
-	for cust in ("SIP", "ECL", "KISWOK"):
-		pp = frappe.get_doc("Production Plan", plan_production(ctx.so[cust]))
+	so = so_of(ctx, cust)
+	pp = frappe.get_doc("Production Plan", plan_production(so))
+	if pp.docstatus == 0:
 		pp.flags.ignore_permissions = True
 		pp.submit()  # the Work Orders are made and submitted for you
-		if not frappe.db.count("Work Order", {"sales_order": ctx.so[cust], "docstatus": 1}):
-			frappe.throw(f"No Work Order was made for {ctx.so[cust]}")
+	if not frappe.db.count("Work Order", {"sales_order": so, "docstatus": 1}):
+		frappe.throw(f"No Work Order was made for {so}")
 
 
 # ------------------------------------------------------------------ shop floor
@@ -514,7 +545,7 @@ def run_lot(ctx, key, item, runner, rejects=None, load=None, final_reject=None, 
 def dispatch(ctx, cust):
 	from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
 
-	so = ctx.so[cust]
+	so = so_of(ctx, cust)
 	dn = make_delivery_note(so)
 	dn.set_posting_time = 1
 	dn.posting_date = nowdate()
@@ -567,7 +598,7 @@ def pay_labour(ctx):
 
 	out = create_labour_payments(ctx.days[0], ctx.days[-1], ctx.company)
 	if not out.get("created"):
-		frappe.throw(f"No labour payment was made: {out}")
+		frappe.throw(f"No labour was waiting to be paid from {ctx.days[0]} to {ctx.days[-1]} (the moulding and lot steps above made none): {out}")
 
 
 def draft_heat(ctx):
