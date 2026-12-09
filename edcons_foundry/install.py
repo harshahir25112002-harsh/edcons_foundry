@@ -5,6 +5,7 @@ import json
 
 import frappe
 from frappe import _
+from frappe.utils import cint
 
 from edcons_foundry.utils.gst import backfill_hsn, ensure_hsn_code
 
@@ -150,6 +151,7 @@ def run_setup():
 		make_quality_procedure,
 		make_salary_component,
 		make_company_masters,
+		hide_bom_screens,
 		backfill_hsn,
 		setup_desktop,
 	]
@@ -203,6 +205,50 @@ def remove_obsolete():
 	for module in OLD_MODULES:
 		if frappe.db.exists("Module Def", module) and not frappe.db.exists("DocType", {"module": module}):
 			frappe.delete_doc("Module Def", module, ignore_permissions=True, force=True)
+
+
+# ------------------------------------------------------------------ screens without BOM
+# ERPNext's Production Plan and Work Order need a BOM, so the system keeps a one-line BOM per casting in
+# the background (events/item.py). The client never sees it: these parts of the standard screens are
+# hidden with standard Property Setters (Customize Form), together with the sub-assembly, material
+# planning, operations and job card parts the foundry does not use.
+HIDE_FIELDS = {
+	"Production Plan": ["sub_assemblies_tab", "raw_material_tab"],
+	"Production Plan Item": ["bom_no", "include_exploded_items"],
+	"Work Order": [
+		"bom_no",
+		"use_multi_level_bom",
+		"operations_section",
+		"transfer_material_against",
+		"operations",
+		"section_break_ndpq",
+		"required_items",
+		"section_break_22",
+		"job_card_tab",
+		"material_request_tab",
+	],
+}
+
+
+def hide_bom_screens():
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	for doctype, fields in HIDE_FIELDS.items():
+		meta = frappe.get_meta(doctype)
+		for fieldname in fields:
+			df = meta.get_field(fieldname)
+			if not df:
+				continue
+			for prop, value in (("hidden", 1), ("in_list_view", 0)):
+				if prop == "in_list_view" and not df.get("in_list_view"):
+					continue
+				if cint(df.get(prop)) == value:
+					continue
+				try:
+					make_property_setter(doctype, fieldname, prop, value, "Check", validate_fields_for_doctype=False)
+				except Exception:
+					frappe.log_error(title=f"EDCONS Foundry: hide {doctype}.{fieldname}")
+		frappe.clear_cache(doctype=doctype)
 
 
 # ------------------------------------------------------------------ masters

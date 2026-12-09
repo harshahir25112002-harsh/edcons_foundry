@@ -7,7 +7,7 @@ Standard ERPNext does buying, selling, stock, quality inspection, NCR, payroll a
 ```
 Material Request (auto) → Purchase Order → Purchase Receipt + QC (accept / reject) → Purchase Invoice → Payment
 Sales Order (marking A/B/C, customer metal) → pattern reserved or requested → customer metal receipt + QC
-  → Plan Production (foundry check) → Work Orders (made for you)
+  → Plan Production (marking + pattern per line, foundry check) → Work Orders (made for you)
   → Sand Preparation + Moulding Entry (mould inspection, labour)
   → Foundry Heat: charge → melt → spectro / Heat QC (alloy + retest) → pour → Casting Lots (made for you)
   → Casting Lot: shakeout → finishing steps → test bar + load test + final QC → pack (QR labels)
@@ -52,6 +52,10 @@ On first install it also turns on ERPNext auto re-order and allows 20% over-prod
 | Foundry Heat | charge, melting, spectro + Heat QC, pouring, test bar, heat closing |
 | Casting Lot | heat × Work Order: shakeout, finishing, final testing, packing, dispatch, cost |
 
+### Production Plan and Work Order, without BOMs
+
+Planning uses ERPNext's own **Production Plan** and **Work Order**: Sales Order → **Foundry → Plan Production** makes the plan with one line per order line (marking and pattern filled). The planner changes the qty or the pattern of a line when the plan differs from the order, then submits; the Work Orders are made and submitted. ERPNext cannot save these without a BOM, so the system keeps a one-line BOM per casting **in the background**: nobody makes, opens or edits it, and the BOM fields, sub-assembly, material planning, operations and job card parts are hidden on these screens (standard Property Setters, undo in Customize Form). The BOM decides no cost or stock: the metal really used comes from the heat at shakeout. A casting Work Order has no Start / Finish: castings come into stock at shakeout on the Casting Lot, and the Work Order shows moulds approved / poured / waiting and good / approved castings, with buttons to the Moulding Entry, lots, pattern, plan and Sales Order.
+
 Reports: **Lot Tracker, Heat Yield and Variance, Foundry Profitability, Rejection Analysis, Labour Register**. Print formats: **Casting Lot Label** (bin tag / packing label with QR) and **Casting Lot Certificate**. The **Foundry Command Centre** page shows the whole flow with live counts; each card opens its list.
 
 ## Guides
@@ -65,10 +69,10 @@ Reports: **Lot Tracker, Heat Yield and Variance, Foundry Profitability, Rejectio
 bench --site demo.local execute edcons_foundry.demo.make_demo_data
 ```
 
-Or **Foundry Settings → Setup → Load Demo Data**, which runs in the background and pops up the OK / FAIL list (failures also go to Error Log). The demo walks the whole flow:
+Or **Foundry Settings → Setup → Load Demo Data**, which runs in the background and pops up the OK / FAIL list with the reason under each FAIL (full details also go to Error Log). The demo walks the whole flow:
 
 - pig iron bought with incoming QC (200 kg rejected)
-- three Sales Orders: markings A/B, a customer who sends his own metal, and a casting with no pattern (pattern request → made → reserved)
+- three Sales Orders: markings A/B, a customer who sends their own metal, and a casting with no pattern (pattern request → made → reserved)
 - Plan Production → Work Orders, then sand, moulding, and five heats over three days (one fails the first spectro test, gets Fe-Si and passes)
 - lots through shakeout, finishing (remelt / scrap rejects), test bar and final QC; one load test fails (lot blocked + NCR)
 - packing, Delivery Notes with lots picked, Sales Invoices with pattern charges and the customer metal adjustment

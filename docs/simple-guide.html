@@ -141,7 +141,7 @@ code { background: #eef2f6; padding: 0 3px; border-radius: 3px; font-size: 9.4pt
  <table>
   <tr><th style="width:44mm">What</th><th>Where and what to fill</th></tr>
   <tr><td><b>Foundry Settings</b></td><td>Open it once and check: stores, items, <b>Liquid Metal per kg of Casting</b> (1.35 [ASSUMED]), expected melting loss 4% [ASSUMED], target yield 70% [ASSUMED], sand limits, rejection alert 8% [ASSUMED], <b>Default Finishing Steps</b>, the <b>Labour Rates</b> table (rate per piece / kg / hour / day for each job, and the usual contractor), and the e-mails for the 10 pm daily summary. If anything is missing, click <b>Create Missing Masters</b>.</td></tr>
-  <tr><td><b>Casting items</b> (Item)</td><td>Tick <b>Is Casting</b>, choose <b>Material</b> (DI / CI) and <b>Metal Grade</b>, enter <b>Book Weight</b> (kg per casting). Add the <b>Load Class</b> (e.g. D400) if it must pass a load test. Add the <b>Marking</b>. Add <b>Finishing Steps</b> only if this item is different from the default. On save, the system makes the casting's BOM (liquid metal per casting) by itself.</td></tr>
+  <tr><td><b>Casting items</b> (Item)</td><td>Tick <b>Is Casting</b>, choose <b>Casting Material</b> (DI / CI) and <b>Metal Grade</b>, enter <b>Casting Weight (kg)</b> per casting. Add the <b>Load Class</b> (e.g. D400) if it must pass a load test. Add the <b>Marking</b>. Add <b>Finishing Steps</b> only if this item is different from the default. Nothing else: there is <b>no BOM to make</b> (ERPNext needs one for Work Orders, so the system keeps it in the background, hidden).</td></tr>
   <tr><td><b>Raw material items</b></td><td>Tick <b>Inspection Required before Purchase</b> so a receipt cannot be used before QC. In <b>Auto re-order</b> enter the re-order level and qty: ERPNext then makes the Material Request by itself when stock is low.</td></tr>
   <tr><td><b>Foundry Pattern</b></td><td>One record per pattern: casting, owner (customer, or empty for our own), <b>Castings per Mould</b>, where it is kept, status <b>Available</b>.</td></tr>
   <tr><td><b>Furnaces</b> (Workstation)</td><td>IF-1000, IF-400 and Cupola are made for you, ticked <b>Is Furnace</b>, with melting capacity.</td></tr>
@@ -193,10 +193,11 @@ code { background: #eef2f6; padding: 0 3px; border-radius: 3px; font-size: 9.4pt
  <h2>6. Plan and make: Steps 7 to 11</h2>
  <div class="step sell"><h3>Step 7 – Plan Production → Work Orders</h3>
   <dl><dt>Who</dt><dd>Production planner</dd>
-  <dt>Screen</dt><dd>Sales Order → <b>Foundry → Plan Production</b> opens a Production Plan with everything filled.</dd>
+  <dt>Screen</dt><dd>Sales Order → <b>Foundry → Plan Production</b> opens a Production Plan with everything filled: one line per order line, with its marking and pattern.</dd>
+  <dt>Change</dt><dd>Only if the plan is different from the order: the <b>Planned Qty</b> or the <b>Pattern</b> of a line.</dd>
   <dt>Check</dt><dd>The <b>Foundry Check</b> box: pattern ✔ / ✘ for each casting, liquid metal needed, metallic stock now, and how many days of furnace capacity it takes.</dd>
   <dt>Do</dt><dd><b>Submit</b>.</dd></dl>
-  <div class="auto"><b>System:</b> one Work Order per order line is made and submitted for you, with the customer, marking and pattern on it.</div></div>
+  <div class="auto"><b>System:</b> one Work Order per plan line is made and submitted for you, with the customer, marking and pattern on it. The Work Order shows moulds approved, poured and waiting, good and approved castings, with buttons to the Moulding Entry, Casting Lots, pattern, plan and Sales Order. No BOM, operations or Start / Finish to deal with: castings come into stock at shakeout on the Casting Lot.</div></div>
  <div class="step"><h3>Step 8 – Sand Preparation (every shift)</h3>
   <dl><dt>Who</dt><dd>Sand plant</dd>
   <dt>Screen</dt><dd>Sand Preparation</dd>

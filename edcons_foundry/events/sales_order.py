@@ -90,7 +90,8 @@ def release_patterns(so_name):
 # ------------------------------------------------------------------ buttons on the Sales Order
 @frappe.whitelist()
 def plan_production(sales_order):
-	"""Make a Production Plan for this order (items and BOMs filled). Submitting it creates the Work Orders."""
+	"""Make a Production Plan for this order (one line per order line, with marking and pattern; the
+	hidden casting BOMs are made first). Submitting it creates the Work Orders."""
 	so = frappe.get_doc("Sales Order", sales_order)
 	so.check_permission("read")
 	if so.docstatus != 1:
@@ -118,7 +119,7 @@ def plan_production(sales_order):
 	)
 	pp.get_items()
 	if not pp.get("po_items"):
-		frappe.throw(_("No casting with a BOM in this order. Tick Is Casting and enter the weight on the items."))
+		frappe.throw(_("No casting in this order. On each casting Item tick Is Casting and enter the Casting Material and Casting Weight (kg)."))
 	for row in pp.po_items:
 		row.warehouse = s.wip_warehouse
 	pp.flags.ignore_permissions = True

@@ -1,5 +1,9 @@
-"""Item → a casting gets its BOM (liquid metal per casting) by itself, so Production Plans and
-Work Orders work without anybody making BOMs."""
+"""Item → a casting gets a one-line BOM (liquid metal per casting) by itself, in the background.
+
+ERPNext's Production Plan and Work Order cannot be saved without a BOM, so the system keeps one per
+casting; nobody makes, opens or edits it (it is hidden on the Production Plan and Work Order screens
+and not in the Foundry workspace). It does not decide any cost or stock: the metal really used is
+taken from the heat at shakeout (Casting Lot)."""
 
 import frappe
 from frappe import _

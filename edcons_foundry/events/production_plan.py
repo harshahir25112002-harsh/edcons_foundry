@@ -1,5 +1,7 @@
-"""Production Plan → foundry check (pattern, metal, capacity) and, on submit, the Work Orders are made
-and submitted for you."""
+"""Production Plan → each line shows the order's marking and the pattern to use (the planner can change
+the qty or the pattern when the plan differs from the order), the foundry check (pattern, metal,
+capacity) and, on submit, the Work Orders are made and submitted for you. Nobody makes or opens a BOM:
+the system keeps a one-line BOM per casting in the background because ERPNext needs one."""
 
 import frappe
 from frappe import _
@@ -10,10 +12,31 @@ from edcons_foundry.utils.foundry import get_settings, log_activity, pour_weight
 
 
 def validate(doc, method=None):
+	set_foundry_lines(doc)
 	try:
 		doc.foundry_check = foundry_check_html(doc)
 	except Exception:
 		frappe.log_error(title="Foundry check on Production Plan")
+
+
+def set_foundry_lines(doc):
+	if not frappe.get_meta("Production Plan Item").has_field("foundry_pattern"):
+		return
+	for r in doc.get("po_items") or []:
+		if not is_casting(r.item_code):
+			continue
+		so_row = None
+		if r.get("sales_order_item"):
+			so_row = frappe.db.get_value("Sales Order Item", r.sales_order_item, ["marking", "foundry_pattern"], as_dict=True)
+		if so_row:
+			r.marking = so_row.marking
+		if r.foundry_pattern:
+			if frappe.db.get_value("Foundry Pattern", r.foundry_pattern, "item_code") != r.item_code:
+				frappe.throw(_("Row {0}: pattern {1} is not a pattern of {2}").format(r.idx, r.foundry_pattern, r.item_code))
+			continue
+		customer = frappe.db.get_value("Sales Order", r.sales_order, "customer") if r.get("sales_order") else None
+		p = find_pattern(r.item_code, customer)
+		r.foundry_pattern = (so_row and so_row.foundry_pattern) or (p.name if p else None)
 
 
 def on_submit(doc, method=None):
@@ -45,11 +68,15 @@ def foundry_check_html(doc):
 		mat = frappe.db.get_value("Item", r.item_code, "casting_material") or "DI"
 		kg = qty * pour_weight_per_piece(r.item_code)
 		metal[mat] = metal.get(mat, 0) + kg
-		p = find_pattern(r.item_code, cust)
+		if r.get("foundry_pattern"):
+			p = frappe.db.get_value("Foundry Pattern", r.foundry_pattern, ["name", "status"], as_dict=True)
+		else:
+			p = find_pattern(r.item_code, cust)
 		ok = p and p.status in ("Available", "Reserved")
 		pat = f"{p.name} – {_(p.status)}" if p else _("No pattern")
+		label = r.item_code + (f" ({r.marking})" if r.get("marking") else "")
 		lines.append(
-			f"<tr><td>{frappe.utils.escape_html(r.item_code)}</td><td style='text-align:right'>{qty:g}</td>"
+			f"<tr><td>{frappe.utils.escape_html(label)}</td><td style='text-align:right'>{qty:g}</td>"
 			f"<td style='text-align:right'>{kg:,.0f}</td><td>{'✔' if ok else '✘'} {frappe.utils.escape_html(pat)}</td></tr>"
 		)
 	if not lines:

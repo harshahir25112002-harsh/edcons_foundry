@@ -32,8 +32,8 @@ SHOP_CONTRACTOR = "Demo Fettling Contractor"
 PIG_SUPPLIER = "Demo Kolkata Pig Iron Co"
 
 RAW = [
-	# code, name, group, rate, opening qty (kg) – pig iron comes through the Purchase Order
-	("PIG IRON", "Pig Iron", "Primary RM", 48, 0),
+	# code, name, group, rate, opening qty (kg) – most pig iron comes through the Purchase Order
+	("PIG IRON", "Pig Iron", "Primary RM", 48, 1500),
 	("MS SCRAP", "M.S. Scrap", "Primary RM", 38, 4000),
 	("CI SCRAP", "C.I. Scrap", "Primary RM", 34, 1500),
 	("CARBURISER", "Carburiser (CPC)", "Ferro Alloys", 60, 300),
@@ -144,13 +144,14 @@ def make_demo_data(force=0, notify_user=None):
 	if fails:
 		frappe.log_error(title=f"EDCONS demo data: {fails} step(s) failed", message=report)
 	if notify_user:
-		summary = "\n".join(line.split("\n")[0] for line in LOG)
+		# each step on one line; a failed step also shows its reason on the next line
+		summary = "\n".join("\n".join(line.split("\n")[:2]) if line.startswith("FAIL") else line.split("\n")[0] for line in LOG)
 		frappe.publish_realtime(
 			"msgprint",
 			{
 				"title": "EDCONS demo data",
 				"indicator": "orange" if fails else "green",
-				"message": (f"{fails} step(s) failed; full details are in Error Log.<br>" if fails else "All steps OK.<br>")
+				"message": (f"{fails} step(s) failed. The reason is under each FAIL line (full details in Error Log).<br>" if fails else "All steps OK.<br>")
 				+ "<pre style='white-space:pre-wrap;max-height:60vh'>"
 				+ frappe.utils.escape_html(summary)
 				+ "</pre>",
@@ -164,13 +165,20 @@ def make_demo_data(force=0, notify_user=None):
 def step(title, fn):
 	sp = "demo_" + frappe.generate_hash(length=8)
 	frappe.db.savepoint(sp)
+	frappe.local.message_log = []
 	try:
 		fn()
 		frappe.db.commit()
 		LOG.append(f"OK    {title}")
-	except Exception:
+	except Exception as e:
 		frappe.db.rollback(save_point=sp)
-		LOG.append(f"FAIL  {title}\n{traceback.format_exc(limit=4)}")
+		# the reason in plain words first, then the last frames of the traceback (where it really failed)
+		LOG.append(f"FAIL  {title}\n      -> {reason(e)}\n{traceback.format_exc(limit=-6)}")
+
+
+def reason(e):
+	msg = frappe.utils.strip_html(str(e) or "").strip()
+	return (msg if isinstance(e, frappe.ValidationError) and msg else f"{type(e).__name__}: {msg}")[:400]
 
 
 def new(doc, submit=False):
@@ -201,9 +209,11 @@ def non_group(doctype, fallback):
 	return frappe.db.get_value(doctype, {"is_group": 0}, "name") or fallback
 
 
-def quality_inspection(reference_type, reference_name, row, d):
+def quality_inspection(reference_type, reference_name, row, d, company=None):
 	"""Incoming QC passed for one row (the accepted / rejected split is on the receipt itself)."""
 	qi = frappe.new_doc("Quality Inspection")
+	if company and qi.meta.has_field("company"):
+		qi.company = company
 	qi.update(
 		{
 			"inspection_type": "Incoming",
@@ -248,7 +258,12 @@ def masters(ctx):
 	s = ctx.s
 	kg = "Kg" if frappe.db.exists("UOM", "Kg") else "Nos"
 	for code, name, group, rate, _q in RAW:
-		if not frappe.db.exists("Item", code):
+		if frappe.db.exists("Item", code):
+			if code == "PIG IRON":
+				# made by an earlier demo without incoming QC: ERPNext refuses a Quality Inspection then
+				frappe.db.set_value("Item", code, "inspection_required_before_purchase", 1)
+				frappe.clear_document_cache("Item", code)
+		else:
 			item = {"doctype": "Item", "item_code": code, "item_name": name, "item_group": group, "stock_uom": kg,
 				"is_stock_item": 1, "valuation_rate": rate, "standard_rate": rate}
 			if code == "PIG IRON":
@@ -318,7 +333,7 @@ def purchase(ctx, d):
 	row.rejected_qty = 200  # rejected: goes to the Rejected Material Store by itself
 	pr.flags.ignore_permissions = True
 	pr.insert()
-	quality_inspection("Purchase Receipt", pr.name, pr.items[0], d)
+	quality_inspection("Purchase Receipt", pr.name, pr.items[0], d, ctx.company)
 	pr.reload()
 	pr.submit()
 	ctx.pr = pr.name
@@ -352,6 +367,8 @@ def make_requested_pattern(ctx):
 	"""The order for BH-286085 found no pattern and raised a request; the pattern shop makes it."""
 	name = frappe.db.get_value("Foundry Pattern", {"item_code": "BH-286085", "status": ["in", ["To Make", "To Buy"]]}, "name")
 	if not name:
+		if frappe.db.exists("Foundry Pattern", {"item_code": "BH-286085", "status": ["in", ["Available", "Reserved"]]}):
+			return  # made in an earlier demo run: the order uses it, nothing to make now
 		frappe.throw("No pattern request was raised for BH-286085")
 	p = frappe.get_doc("Foundry Pattern", name)
 	p.update({"status": "Available", "pattern_material": "Aluminium", "cavities": 2, "pattern_cost": 18000,
@@ -368,7 +385,7 @@ def customer_material(ctx, d):
 	se.items[0].qty = 500
 	se.flags.ignore_permissions = True
 	se.insert()
-	quality_inspection("Stock Entry", se.name, se.items[0], d)
+	quality_inspection("Stock Entry", se.name, se.items[0], d, ctx.company)
 	se.reload()
 	se.submit()
 	ctx.customer_store = se.items[0].t_warehouse
@@ -407,6 +424,8 @@ def heat(ctx, key, d, charge_kg, pours, furnace="IF-1000", fail_first=False, cus
 	from edcons_foundry.foundry_production.doctype.foundry_heat.foundry_heat import set_heat_qc
 
 	s = ctx.s
+	if customer_kg and not ctx.customer_store:
+		customer_kg = 0  # the customer metal step failed (see above): this heat melts our own metal
 	h = frappe.new_doc("Foundry Heat")
 	h.update({"posting_date": d, "shift": "Day", "furnace": furnace, "grade": GRADE, "start_time": "06:30:00", "tap_time": "07:45:00",
 		"tapping_temp": 1515, "pour_worker_type": "Contractor", "pour_contractor": SHOP_CONTRACTOR})
@@ -444,6 +463,8 @@ def tensile(ctx):
 
 
 def lot_for(ctx, key, item):
+	if key not in ctx.heats:
+		frappe.throw(f"Heat {key} was not poured (see that step above), so it has no lots")
 	name = frappe.db.get_value("Casting Lot", {"heat": ctx.heats[key], "item_code": item}, "name")
 	if not name:
 		frappe.throw(f"No casting lot for {item} in heat {ctx.heats.get(key)}")
@@ -523,7 +544,7 @@ def invoice(ctx, cust):
 	from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_invoice
 
 	if not ctx.dn.get(cust):
-		frappe.throw("No Delivery Note to bill")
+		frappe.throw("No Delivery Note to bill (see the Delivery Note step above)")
 	si = make_sales_invoice(ctx.dn[cust])
 	si.set_posting_time = 1
 	si.posting_date = nowdate()

@@ -20,7 +20,7 @@
   "insert_after": "foundry_section",
   "module": "Foundry Masters",
   "in_standard_filter": 1,
-  "description": "Tick for castings we make. A BOM (liquid metal per casting) is made for you."
+  "description": "Tick for castings we make. Nothing else to set up for production: no BOM to make."
  },
  {
   "doctype": "Custom Field",
@@ -230,7 +230,9 @@
   "label": "Pattern",
   "insert_after": "foundry_marking",
   "module": "Foundry Masters",
-  "options": "Foundry Pattern"
+  "options": "Foundry Pattern",
+  "allow_on_submit": 1,
+  "description": "Change it here if the pattern is replaced or under repair."
  },
  {
   "doctype": "Custom Field",
@@ -304,6 +306,33 @@
   "module": "Foundry Masters",
   "read_only": 1,
   "no_copy": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Production Plan Item-marking",
+  "dt": "Production Plan Item",
+  "fieldname": "marking",
+  "fieldtype": "Data",
+  "label": "Marking",
+  "insert_after": "item_code",
+  "module": "Foundry Masters",
+  "read_only": 1,
+  "in_list_view": 1,
+  "columns": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Production Plan Item-foundry_pattern",
+  "dt": "Production Plan Item",
+  "fieldname": "foundry_pattern",
+  "fieldtype": "Link",
+  "label": "Pattern",
+  "options": "Foundry Pattern",
+  "insert_after": "marking",
+  "module": "Foundry Masters",
+  "in_list_view": 1,
+  "columns": 2,
+  "description": "Filled from the order; choose another pattern here if the plan is different."
  },
  {
   "doctype": "Custom Field",

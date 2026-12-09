@@ -23,6 +23,7 @@ app_include_css = "foundry.bundle.css"
 doctype_js = {
 	"Sales Order": "public/js/sales_order.js",
 	"Production Plan": "public/js/production_plan.js",
+	"Work Order": "public/js/work_order.js",
 	"Delivery Note": "public/js/delivery_note.js",
 }
 
@@ -42,7 +43,8 @@ doc_events = {
 	"Item": {
 		# fill a missing HSN code before India Compliance checks it ("HSN/SAC Code is required")
 		"before_validate": "edcons_foundry.utils.gst.item_before_validate",
-		# a casting gets its one-line BOM (liquid metal per piece) automatically
+		# a casting gets its one-line BOM (liquid metal per piece) in the background; it is hidden on
+		# every screen (ERPNext's Production Plan and Work Order need one, the client never sees it)
 		"on_update": "edcons_foundry.events.item.on_update",
 	},
 	"Purchase Receipt": {
